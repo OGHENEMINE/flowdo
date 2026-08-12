@@ -4,12 +4,18 @@ import FormTextarea from "@/components/form/form-textarea";
 import LoadingButton from "@/components/loading-button";
 import Modal from "@/components/modal";
 import { Button } from "@/components/ui/button";
+import { useActiveWorkspace } from "@/hooks/use-active-workspace";
 import {
   createProjectSchema,
   type CreateProjectSchemaType,
 } from "@/schema/projects/create";
+import { PROJECT_ENDPOINT } from "@/services/project/project.endpoint";
+import { useCreateProject } from "@/services/project/project.query";
+import { toastError } from "@/utils/toast-error";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 const CreateProjectModal = ({
   open,
@@ -18,6 +24,8 @@ const CreateProjectModal = ({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) => {
+  const queryClient = useQueryClient();
+  const activeWorkspace = useActiveWorkspace();
   const {
     handleSubmit,
     control,
@@ -32,13 +40,31 @@ const CreateProjectModal = ({
     resolver: zodResolver(createProjectSchema),
   });
 
-  const createProject = async (data: CreateProjectSchemaType) => {
-    console.log(data);
+  const { mutate: createProject, isPending: isCreatingProject } =
+    useCreateProject(activeWorkspace?.id ?? "", {
+      onSuccess: () => {
+        toast.success("Project created successfully");
+        queryClient.invalidateQueries({
+          queryKey: PROJECT_ENDPOINT.FETCH_PROJECTS.QUERY_KEY(
+            activeWorkspace?.id ?? "",
+          ),
+        });
+        onOpenChange(false);
+      },
+      onError: (error) => toastError(error),
+    });
+
+  const onCreateProject = (data: CreateProjectSchemaType) => {
+    createProject({
+      name: data.name,
+      description: data.description?.trim() || undefined,
+      dueDate: data.dueDate?.toISOString(),
+    });
   };
 
   return (
     <Modal open={open} onOpenChange={onOpenChange} title="Create a project">
-      <form onSubmit={handleSubmit(createProject)}>
+      <form onSubmit={handleSubmit(onCreateProject)}>
         <div className="space-y-4">
           <Controller
             name="name"
@@ -91,12 +117,18 @@ const CreateProjectModal = ({
           <Button
             variant="outline"
             type="button"
+            disabled={isCreatingProject}
             onClick={() => onOpenChange(false)}
           >
             Cancel
           </Button>
-          <LoadingButton disabled={!isValid} type="submit">
-            Save
+          <LoadingButton
+            disabled={!isValid}
+            isLoading={isCreatingProject}
+            loadingText="Creating..."
+            type="submit"
+          >
+            Create
           </LoadingButton>
         </div>
       </form>

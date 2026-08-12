@@ -7,8 +7,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { Project } from "@/services/project/project.type";
+import { calculateProgress } from "@/utils/calculate-progress";
 import type { ColumnDef } from "@tanstack/react-table";
-import { TickCircle } from "iconsax-reactjs";
+import { DueDateCell } from "./due-date-cell";
 import {
   Archive,
   Edit3,
@@ -16,14 +18,9 @@ import {
   MoreVertical,
   Trash2
 } from "lucide-react";
-import type { ReactNode } from "react";
 import { Link } from "react-router";
 
-export const iconMap: Record<string, ReactNode> = {
-  completed: <TickCircle variant="Bold" />,
-};
-
-export const projectColumns = (isPersonal: boolean): ColumnDef<any>[] => [
+export const projectColumns = (isPersonal: boolean): ColumnDef<Project>[] => [
   {
     accessorKey: "name",
     header: "Name",
@@ -35,11 +32,7 @@ export const projectColumns = (isPersonal: boolean): ColumnDef<any>[] => [
       return (
         <ReusableBadge
           status={row.original.status || ""}
-          badgeClassName="rounded-md! py-1 pr-2.5 [&>svg]:size-4!"
-          icon={
-            row.original.status !== "active"
-            ? iconMap[row.original.status.toLowerCase() || ""] : null
-          }
+          badgeClassName="rounded-md! py-1 pr-2.5"
         />
       );
     },
@@ -51,27 +44,27 @@ export const projectColumns = (isPersonal: boolean): ColumnDef<any>[] => [
   {
     accessorKey: "dueDate",
     header: "Due date",
-    // cell: ({row}) => (
-    //   <div className="text-sm font-medium text-foreground">
-    //     {row.original?.due || "No due date"}
-    //   </div>
-    // )
+    cell: ({ row }) => (
+      <DueDateCell
+        value={row.original.dueDate}
+        className="text-sm font-medium"
+      />
+    ),
   },
   ...(!isPersonal ? [{ accessorKey: "members", header: "Members" }] : []),
   {
     id: "progress",
     header: "Progress",
     cell: ({ row }) => {
-      const completedTasks = Number(row.original?.completedTasks || 0);
-      const totalTasks = Number(row.original?.totalTasks || 0);
-      const rawProgress =
-        totalTasks > 0 ? (completedTasks / totalTasks) * 100 : 0;
-      const taskProgress = Math.min(100, Math.max(0, rawProgress));
+      const taskProgress = calculateProgress(
+        row.original?.completedTasks,
+        row.original?.totalTasks
+      );
       return (
         <div className="flex items-center gap-3">
           <div className="flex items-center justify-center relative w-full h-2 bg-muted rounded-sm overflow-hidden">
             <div
-              className="absolute top-0 left-0 h-full bg-primary transition-all duration-300 ease-in-out"
+              className="absolute top-0 left-0 h-full bg-primary transition-[width] duration-300 ease-in-out"
               style={{
                 width: `${taskProgress}%`,
               }}
@@ -90,7 +83,12 @@ export const projectColumns = (isPersonal: boolean): ColumnDef<any>[] => [
     cell: ({ row }) => (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" aria-label="Open project actions">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="cursor-pointer"
+            aria-label="Open project actions"
+          >
             <MoreVertical className="text-muted-foreground" aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>

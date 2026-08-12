@@ -142,11 +142,15 @@ const SideBar = () => {
                               !active && "text-muted-foreground/80"
                             }`}
                           >
+                            {/* The weight carries the state, not a thicker
+                                stroke on the same drawing. Bold and Linear are
+                                different glyphs — a filled shape against an
+                                outline — where `strokeWidth={active ? 3 : 1.8}`
+                                was fattening Linear's stroke and fighting the
+                                variant's own stroke/fill at the same time. */}
                             <Icon
                               className="shrink-0"
-                              stroke="currentColor"
-                              strokeWidth={active ? 3 : 1.8}
-                              fill="none"
+                              variant={active ? "Bold" : "Linear"}
                             />
                             <span>{item.label}</span>
                           </Link>
@@ -182,9 +186,7 @@ const SideBar = () => {
                           >
                             <Icon
                               className="shrink-0"
-                              stroke="currentColor"
-                              strokeWidth={active ? 3 : 1.8}
-                              fill="none"
+                              variant={active ? "Bold" : "Linear"}
                             />
                             <span>{item.label}</span>
                           </Link>

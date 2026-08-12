@@ -1,12 +1,16 @@
 import { BadRequestError } from "@/errors/app.error.js";
-import { Request, Response, NextFunction } from "express";
+import { Request, Response, NextFunction, RequestHandler } from "express";
 import z from "zod";
 
+// The return type keeps every Request generic open on purpose. Annotated as a
+// plain handler, this middleware pins a route's inferred params/query to the
+// Express defaults, and a controller that declares its own validated shapes is
+// then rejected at registration. This middleware never reads those generics.
 export const validateRequest = (schemas: {
   body?: z.ZodType;
   query?: z.ZodType;
   params?: z.ZodType;
-}) => {
+}): RequestHandler<any, any, any, any> => {
   return (req: Request, _res: Response, next: NextFunction) => {
     // validate body
     if (schemas.body) {

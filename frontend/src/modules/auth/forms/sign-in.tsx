@@ -6,16 +6,21 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { LockKeyholeIcon, MailIcon } from "lucide-react";
 import { SignInSchema, type SignInSchemaType } from "@/schema/auth/sign-in";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useLogin } from "@/services/auth/auth.query";
 import { toast } from "sonner";
 import { toastError } from "@/utils/toast-error";
 import { useAuthStore } from "@/stores/auth.store";
+import { useShallow } from "zustand/react/shallow";
 
 const SignInForm = () => {
-  const { setUser, setAccessToken } = useAuthStore();
-  const navigate = useNavigate();
+  const { setUser, setAccessToken } = useAuthStore(
+    useShallow((state) => ({
+      setUser: state.setUser,
+      setAccessToken: state.setAccessToken,
+    })),
+  );
   const {
     handleSubmit,
     formState: { errors },
@@ -35,7 +40,8 @@ const SignInForm = () => {
       toast.success("Login successful");
       setUser(data.user);
       setAccessToken(data.accessToken);
-      navigate("/");
+      // No navigate() here: AuthLayout owns the redirect and restores the route
+      // the user was on before their session ended, falling back to "/".
     },
     onError: (error) => {
       toastError(error);
@@ -48,7 +54,7 @@ const SignInForm = () => {
 
   return (
     <ScrollArea className="max-h-[calc(100dvh-4rem)]">
-      <form onSubmit={handleSubmit(signInSubmit)}>
+      <form onSubmit={handleSubmit(signInSubmit)} noValidate>
         <FieldGroup className="gap-5">
           <Controller
             name="email"
@@ -58,10 +64,13 @@ const SignInForm = () => {
                 {...field}
                 label="Email"
                 id="email"
+                type="email"
                 error={errors.email}
                 icon={<MailIcon size={16} />}
                 placeholder="Enter email"
-                autoComplete="email"
+                // "username", not "email": password managers pair the
+                // identifier field with current-password to fill credentials.
+                autoComplete="username"
                 disabled={isLoggingIn}
                 required
               />
@@ -75,9 +84,10 @@ const SignInForm = () => {
               <FormInput
                 {...field}
                 label="Password"
+                id="password"
                 type="password"
                 placeholder="Enter password"
-                autoComplete="password"
+                autoComplete="current-password"
                 error={errors.password}
                 icon={<LockKeyholeIcon size={16} />}
                 disabled={isLoggingIn}

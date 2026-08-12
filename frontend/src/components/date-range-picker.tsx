@@ -12,16 +12,49 @@ import {
 } from "@/components/ui/popover";
 import { Button } from "./ui/button";
 
+// onChange is omitted from the div attributes before being redeclared: the DOM
+// one is a FormEventHandler, and leaving it in intersects the two into a
+// handler that satisfies neither.
+type DatePickerWithRangeProps = Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "onChange"
+> & {
+  /** Supply with `onChange` to drive the picker from outside. */
+  value?: DateRange;
+  onChange?: (range: DateRange | undefined) => void;
+  /** Which edge of the trigger the popover lines up with. */
+  align?: "start" | "center" | "end";
+  /** Months shown side by side. One fits a narrow popover; two ease long ranges. */
+  numberOfMonths?: number;
+};
+
 export function DatePickerWithRange({
   className,
-}: React.HTMLAttributes<HTMLDivElement>) {
-  const [date, setDate] = React.useState<DateRange | undefined>({
-    from: new Date(2022, 0, 20),
-    to: addDays(new Date(2022, 0, 20), 20),
-  });
+  value,
+  onChange,
+  align = "start",
+  numberOfMonths = 2,
+  ...props
+}: DatePickerWithRangeProps) {
+  // Uncontrolled by default so the existing call sites keep working; `value`
+  // takes over the moment a caller passes one.
+  const [internalDate, setInternalDate] = React.useState<DateRange | undefined>(
+    {
+      from: new Date(2022, 0, 20),
+      to: addDays(new Date(2022, 0, 20), 20),
+    },
+  );
+
+  const isControlled = value !== undefined || onChange !== undefined;
+  const date = isControlled ? value : internalDate;
+
+  const handleSelect = (next: DateRange | undefined) => {
+    if (!isControlled) setInternalDate(next);
+    onChange?.(next);
+  };
 
   return (
-    <div className={cn("grid gap-1", className)}>
+    <div className={cn("grid gap-1", className)} {...props}>
       <Popover>
         <PopoverTrigger asChild className="gap-0.5">
           <Button
@@ -47,13 +80,13 @@ export function DatePickerWithRange({
             )}
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="start">
+        <PopoverContent className="w-auto p-0" align={align}>
           <Calendar
             mode="range"
             defaultMonth={date?.from}
             selected={date}
-            onSelect={setDate}
-            numberOfMonths={2}
+            onSelect={handleSelect}
+            numberOfMonths={numberOfMonths}
           />
         </PopoverContent>
       </Popover>

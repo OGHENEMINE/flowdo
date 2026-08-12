@@ -56,7 +56,11 @@ export function ReusableTabs<Value extends string>({
         <TabsList
           className={cn(
             isUnderline &&
-              "relative w-full overflow-hidden border-b rounded-none border-slate-200/70 bg-card dark:border-neutral-800",
+              // overflow-x-auto, not overflow-hidden: four triggers need about
+              // 389px and a phone gives the row 343, so hidden silently cut the
+              // last tab off with no way to reach it. Auto keeps the sliding
+              // indicator inside the same scrollport, so it still tracks.
+              "relative w-full justify-start overflow-x-auto overflow-y-hidden border-b rounded-none border-slate-200/70 bg-card dark:border-neutral-800",
           )}
         >
           {tabs.map((tab) => (

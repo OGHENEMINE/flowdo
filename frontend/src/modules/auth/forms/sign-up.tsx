@@ -55,7 +55,9 @@ const SignUpForm = () => {
   return (
     <ScrollArea>
       <div className="max-h-[calc(100dvh-5rem)] pr-2">
-        <form onSubmit={handleSubmit(SignUpSubmit)}>
+        {/* noValidate: type="email" would otherwise let the browser's native
+            bubble preempt the zod messages rendered under each field. */}
+        <form onSubmit={handleSubmit(SignUpSubmit)} noValidate>
           <FieldGroup className="gap-5">
             <Controller
               name="firstname"
@@ -66,6 +68,7 @@ const SignUpForm = () => {
                   label="Firstname"
                   placeholder="Enter firstname"
                   id="firstname"
+                  autoComplete="given-name"
                   error={errors.firstname}
                   required
                 />
@@ -79,6 +82,7 @@ const SignUpForm = () => {
                   {...field}
                   label="Lastname"
                   id="lastname"
+                  autoComplete="family-name"
                   error={errors.lastname}
                   placeholder="Enter lastname"
                   required
@@ -92,7 +96,9 @@ const SignUpForm = () => {
                 <FormInput
                   {...field}
                   label="Email"
-                  id="id"
+                  id="email"
+                  type="email"
+                  autoComplete="username"
                   error={errors.email}
                   placeholder="Enter email"
                   required
@@ -112,6 +118,10 @@ const SignUpForm = () => {
                         label="Password"
                         id="password"
                         type="password"
+                        // new-password on both fields: it stops managers
+                        // offering the saved password and is what prompts
+                        // Chrome's suggest-a-strong-password flow.
+                        autoComplete="new-password"
                         error={errors.password}
                         placeholder="Enter password"
                         required
@@ -160,6 +170,7 @@ const SignUpForm = () => {
                   label="Confirm password"
                   id="confirmPassword"
                   type="password"
+                  autoComplete="new-password"
                   error={errors.confirmPassword}
                   placeholder="Confirm password"
                   required

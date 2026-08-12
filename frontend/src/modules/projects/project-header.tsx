@@ -1,79 +1,196 @@
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DatePickerWithRange } from "@/components/date-range-picker";
-import { Label } from "@/components/ui/label";
+// Restore alongside the commented-out date filter in the toolbar.
+// import { DatePickerWithRange } from "@/components/date-range-picker";
 import { useActiveWorkspace } from "@/hooks/use-active-workspace";
 import ViewToggle from "@/modules/projects/view-toggle";
-import { ListFilter, Plus, Search, X } from "lucide-react";
-import { useRef, useState } from "react";
+// ListFilter: restore alongside the commented-out Filter button.
+import { Plus } from "lucide-react";
+import SearchInput from "@/components/form/search-input";
+import { BulkSelectionToolbar } from "@/components/bulk-selection-toolbar";
+import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
+import { useFetchProjectDetail } from "@/services/project/project.query";
+import { useParams } from "react-router";
+import { ReusableBadge } from "@/components/reusable-badge";
+import { ReusableBreadcrumb } from "@/components/reusable-breadcrumb";
+import { Skeleton } from "@/components/ui/skeleton";
+import { calculateProgress } from "@/utils/calculate-progress";
+import { useDateFormatter } from "@/utils/format-date";
+import CreateTaskModal from "@/modules/tasks/modals/create-task";
+import { useState } from "react";
 
-const ProjectHeader = () => {
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const searchInputRef = useRef<HTMLInputElement>(null);
+const ProjectHeader = ({
+  selectedCount,
+  onClearSelection,
+}: {
+  selectedCount: number;
+  onClearSelection: () => void;
+}) => {
+  const { projectId } = useParams();
+  // Selection lives only on the list view; keep the toolbar out of the kanban
+  // view, which shares this header.
+  const [view] = useQueryState(
+    "view",
+    parseAsStringLiteral(["kanban", "list"] as const).withDefault("kanban"),
+  );
+  // Search lives in the URL so both the list and kanban tabs read the same term
+  // and it survives a view switch. The box below writes it (debounced by
+  // SearchInput); the two views read it and pass it to their task queries.
+  const [search, setSearch] = useQueryState(
+    "search",
+    parseAsString.withDefault(""),
+  );
   const activeWorkspace = useActiveWorkspace();
-  const isPersonal = activeWorkspace?.isPersonal ?? true;
+  const formatDueDate = useDateFormatter();
+  const [createTaskModalOpen, setCreateTaskModalOpen] = useState(false);
+  // Gates the commented-out Filter button; restore together.
+  // const isPersonal = activeWorkspace?.isPersonal ?? true;
+  const { data: projectDetail, isLoading: isDetailLoading } =
+    useFetchProjectDetail(activeWorkspace?.id || "", projectId || "");
+  const taskProgress = calculateProgress(
+    projectDetail?.completedTasks,
+    projectDetail?.totalTasks,
+  );
 
-  const handleClearSearch = () => {
-    setSearchQuery("");
-    searchInputRef.current?.blur();
-  };
   return (
-    <div className="">
+    <div className="mb-3">
       {/* Project Header */}
-      <div className="text-sm space-y-0.5 text-muted-foreground">
-        {/* Project Title and Status Badge */}
-        <h1 className="font-bold text-base flex items-center gap-2 text-foreground">
-          Portfolio Website{" "}
-          <Badge variant="outline" className="border-green-500 text-green-500 bg-green-600/10">Active</Badge>
-        </h1>
-        {/* Project Description */}
-        <p className="">Build and deploy my personal developer portfolio</p>
-        <p className="text-xs">
-          12 Tasks <span className="text-foreground mx-1">•</span> 7 Completed{" "}
-          <span className="text-foreground mx-1">•</span> Due Feb 20, 2026{" "}
-          <span className="text-foreground mx-1">•</span> 58% Complete
-        </p>
-      </div>
-      {/* Search and Tabs Section */}
-      <div className="flex w-full max-sm:flex-col max-sm:gap-4 items-center justify-between my-3">
-        <div className="flex items-center max-sm:justify-between md:gap-3 w-full">
-          <ViewToggle />
-          <DatePickerWithRange className="text-primary!"/>
-          {!isPersonal && (
-            <div className="flex items-center gap-2">
-              <Button variant="outline" className="flex items-center gap-2">
-                <ListFilter className="size-4" />
-                Filter
-              </Button>
-            </div>
+      <div className="text-sm text-muted-foreground">
+        {/* The page has no visible <h1> any more: the breadcrumb's current crumb
+            already names the project, and printing the same name twice, 6px
+            apart, was the redundancy this replaced. A document still needs a
+            heading, so one is kept for assistive tech only — it is never
+            painted, which is why it carries no text-* size class (page-design
+            Rule 1's "an h1 with no size is a bug" is about *visible* titles). */}
+        {projectDetail?.name && (
+          <h1 className="sr-only">{projectDetail.name}</h1>
+        )}
+
+        <div className="flex items-center gap-3">
+          <ReusableBreadcrumb
+            className="min-w-0"
+            crumbs={[
+              { label: "Projects", to: "/projects" },
+              {
+                label: isDetailLoading ? (
+                  <Skeleton className="inline-block h-4 w-40 align-middle" />
+                ) : (
+                  projectDetail?.name
+                ),
+                currentPage: true,
+              },
+            ]}
+          />
+          {isDetailLoading ? (
+            <Skeleton className="h-6.5 w-20 shrink-0 rounded-md" />
+          ) : (
+            <ReusableBadge
+              status={projectDetail?.status || "active"}
+              badgeClassName="shrink-0 rounded-md! pr-2! py-1 [&>svg]:size-4!"
+            />
           )}
         </div>
 
-        {/* Tabs for Kanban and List views */}
-        <div className="flex max-sm:flex-col items-center max-sm:justify-between max-sm:w-full gap-3">
-          {/* Search Input */}
-          <div className="flex items-center md:gap-2 rounded-full bg-white dark:bg-neutral-800/45 p-3 w-full md:w-72 border border-slate-100/70 dark:border-neutral-800">
-            <Search className="size-4 text-muted-foreground" />
-            <Label className="sr-only">Search</Label>
-            <input
-              ref={searchInputRef}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search tasks..."
-              className="w-full border-none bg-transparent dark:placeholder:text-foreground text-sm outline-none"
-            />
-            {searchQuery.trim().length > 0 && (
-              <button className="cursor-pointer" onClick={handleClearSearch}>
-                <X className="size-4 text-muted-foreground" />
-              </button>
+        {isDetailLoading ? (
+          <>
+            {/* Description placeholder */}
+            <Skeleton className="mt-1.5 h-5 w-72 max-w-full" />
+            {/* Task/due-date stats placeholder */}
+            <Skeleton className="mt-2 h-4 w-80 max-w-full" />
+          </>
+        ) : (
+          <>
+            {/* Project Description */}
+            {projectDetail?.description && (
+              <p className="mt-1.5 text-sm line-clamp-2">
+                {projectDetail.description}
+              </p>
             )}
-          </div>
-          <Button className="max-sm:ml-auto cursor-pointer text-white">
-            <Plus />
+            <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-medium tabular-nums">
+              <span>
+                <span className="text-foreground font-semibold">
+                  {projectDetail?.totalTasks ?? 0}
+                </span>{" "}
+                Tasks
+              </span>
+              <span aria-hidden="true">•</span>
+              <span>
+                <span className="text-foreground font-semibold">
+                  {projectDetail?.completedTasks ?? 0}
+                </span>{" "}
+                Completed
+              </span>
+              <span aria-hidden="true">•</span>
+              <span>
+                Due{" "}
+                <span className="text-foreground font-semibold">
+                  {projectDetail?.dueDate ? formatDueDate(projectDetail.dueDate) : "—"}
+                </span>
+              </span>
+              <span aria-hidden="true">•</span>
+              <span>
+                <span className="text-foreground font-semibold">
+                  {Math.round(taskProgress ?? 0)}%
+                </span>{" "}
+                Complete
+              </span>
+            </p>
+          </>
+        )}
+      </div>
+
+      <div className="mt-4 flex w-full items-center justify-between gap-3 max-sm:flex-col max-sm:items-stretch max-sm:gap-3">
+        {/* Data-scoping controls */}
+        <div className="flex min-w-0 items-center gap-2 md:gap-3">
+          <SearchInput
+            // Remounts per project so the box does not keep a previous project's
+            // term when you navigate straight between two of them.
+            key={projectId}
+            placeholder="Search tasks…"
+            containerClassName="w-full sm:w-[300px]"
+            defaultValue={search}
+            onValueChange={setSearch}
+          />
+
+          {view === "list" && (
+            <BulkSelectionToolbar
+              selectedCount={selectedCount}
+              onClear={onClearSelection}
+            />
+          )}
+
+          {/* Not wired to the task query yet — restore once filtering exists.
+          {!isPersonal && (
+            <Button variant="outline" className="flex items-center gap-2">
+              <ListFilter className="size-4" aria-hidden="true" />
+              Filter
+            </Button>
+          )}
+          */}
+        </div>
+
+        {/* View mode + primary action */}
+        <div className="flex shrink-0 items-center gap-2 md:gap-3 max-sm:justify-between">
+          {/* Not wired to the task query yet — restore once date filtering exists.
+          <DatePickerWithRange className="text-primary!" />
+          */}
+          <ViewToggle />
+          <Button
+            className="cursor-pointer text-white"
+            onClick={() => setCreateTaskModalOpen(true)}
+          >
+            <Plus aria-hidden="true" />
             New task
           </Button>
         </div>
       </div>
+
+      {createTaskModalOpen && (
+        <CreateTaskModal
+          open={createTaskModalOpen}
+          onOpenChange={setCreateTaskModalOpen}
+          projectId={projectId}
+        />
+      )}
     </div>
   );
 };

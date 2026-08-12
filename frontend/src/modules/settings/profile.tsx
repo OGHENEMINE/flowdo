@@ -25,7 +25,7 @@ import {
 import { Controller, useForm } from "react-hook-form";
 
 const Profile = () => {
-  const { user } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
   const {
     control,
     handleSubmit,

@@ -1,4 +1,5 @@
 import type { User } from "@/services/auth/auth.type";
+import { clearPostLoginRedirect } from "@/lib/post-login-redirect";
 import { createClearable } from "@/utils/clear-store";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -38,6 +39,7 @@ export const useAuthStore = createClearable(["auth", "all"])(
       clearAuth: () => {
         set(initialState);
         useAuthStore.persist.clearStorage();
+        clearPostLoginRedirect();
       },
     }),
     {

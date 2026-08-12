@@ -6,6 +6,17 @@ export const projectWorkspaceParamsValidator = z.object({
   }),
 });
 
+export const fetchProjectParamsValidator = z.object({
+  projectId: z.uuid({
+    error: "Invalid project ID",
+  }),
+  workspaceId: z.uuid({
+    error: "Invalid workspace ID",
+  }),
+});
+
+export type FetchProjectParams = z.infer<typeof fetchProjectParamsValidator>;
+
 // Only these columns may be sorted on. An open sortBy would let a client order
 export const PROJECT_SORT_FIELDS = [
   "name",
@@ -13,6 +24,10 @@ export const PROJECT_SORT_FIELDS = [
   "dueDate",
   "timeSpent",
   "createdAt",
+  // Not a column: it is the ratio of done tasks to all tasks, computed by the
+  // list query's aggregate. Sorting it has to happen in SQL, because the
+  // database applies ORDER BY before LIMIT/OFFSET pick the page.
+  "progress",
 ] as const;
 
 // The service switches exhaustively on this, so adding a field above without
@@ -20,6 +35,7 @@ export const PROJECT_SORT_FIELDS = [
 export type ProjectSortField = (typeof PROJECT_SORT_FIELDS)[number];
 
 export const fetchProjectsQueryValidator = z.object({
+  search: z.string().trim().optional(),
   page: z.coerce
     .number({ error: "Page must be a number" })
     .int("Page must be a whole number")

@@ -152,44 +152,11 @@ export const applyAccentColor = (
   );
 };
 
-export const formatTimeOfDay = (date: Date, timeFormat: TimeFormatPreference) => {
-  const hours = date.getHours();
-  const minutes = date.getMinutes();
-
-  if (timeFormat === "24h") {
-    return `${hours.toString().padStart(2, "0")}:${minutes
-      .toString()
-      .padStart(2, "0")}`;
-  }
-
-  const hour12 = ((hours + 11) % 12) + 1;
-  const meridiem = hours >= 12 ? "pm" : "am";
-  return `${hour12.toString().padStart(2, "0")}:${minutes
-    .toString()
-    .padStart(2, "0")}${meridiem}`;
-};
-
-export const formatDate = (date: Date, dateFormat: DateFormatPreference) => {
-  const year = date.getFullYear();
-  const month = date.getMonth() + 1;
-  const day = date.getDate();
-
-  if (dateFormat === "ymd") {
-    return `${year}-${month.toString().padStart(2, "0")}-${day
-      .toString()
-      .padStart(2, "0")}`;
-  }
-
-  const monthName = new Intl.DateTimeFormat(undefined, { month: "short" }).format(
-    date
-  );
-
-  if (dateFormat === "dmy") {
-    return `${day.toString().padStart(2, "0")} ${monthName} ${year}`;
-  }
-
-  return `${monthName} ${day.toString().padStart(2, "0")}, ${year}`;
-};
+// formatDate and formatTimeOfDay used to live here, each taking the preference
+// as an argument so every caller had to read the store and pass it in — and
+// four other screens skipped them entirely and hardcoded a date-fns pattern.
+// Both now live in @/utils/format-date behind a single `formatDate`, which
+// reads the preference itself.
 
 /**
  * Extracts the access token from the 'Authorization' header of an Axios response
@@ -214,30 +181,7 @@ export const extractAndStoreAccessToken = (
   return authHeader;
 };
 
-export const getRedirectUrl = (): string | null => {
-  if (typeof window === 'undefined') return null;
-  // Get the current domain from window.location
-  const currentDomain = window.location.hostname;
-
-  // Include the current domain along with any other allowed domains
-  const allowedDomains = [currentDomain, 'anotherdomain.com'];
-
-  let redirectPath: string | null = null;
-
-  if (document.referrer) {
-    try {
-      const prevUrl = new URL(document.referrer);
-      if (allowedDomains.includes(prevUrl.hostname)) {
-        redirectPath = prevUrl.pathname;
-      }
-    } catch (error) {
-      console.error(
-        `Error parsing document.referrer: ${document.referrer}`,
-        error
-      );
-    }
-  }
-
-  return redirectPath;
-};
+// getRedirectUrl() lived here and derived the post-login landing route from
+// document.referrer. See lib/post-login-redirect.ts for why that was wrong and
+// what replaced it.
 

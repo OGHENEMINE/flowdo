@@ -1,5 +1,6 @@
 import axios, { AxiosError, type AxiosRequestConfig } from "axios";
 import { extractAndStoreAccessToken } from "@/lib/utils";
+import { rememberPostLoginRedirect } from "@/lib/post-login-redirect";
 import { useAuthStore } from "@/stores/auth.store";
 import { AUTH_ENDPOINTS } from "@/services/auth/auth.endpoint";
 
@@ -142,6 +143,12 @@ api.interceptors.response.use(
         // Reject queued requests (IMPORTANT)
         onRefreshFailed(refreshError);
 
+        // Read the current route BEFORE clearAuth(): clearing the store makes
+        // the dashboard guard redirect client-side, which rewrites the URL out
+        // from under us before the lines below run.
+        const returnTo = `${window.location.pathname}${window.location.search}`;
+        const alreadyOnAuthRoute = window.location.pathname.startsWith("/auth");
+
         // Call your new store function directly
         useAuthStore.getState().clearAuth();
 
@@ -149,9 +156,13 @@ api.interceptors.response.use(
         // resetStores(["auth"]);
         // clearAuthStorage();
 
-        // Redirect to login
-        if (typeof window !== "undefined") {
-          window.location.href = "/auth/sign-in";
+        // clearAuth() drops any stored redirect, so remember it afterwards.
+        rememberPostLoginRedirect(returnTo);
+
+        // Redirect to login. Skipped when we're already under /auth — reloading
+        // sign-in onto itself achieves nothing and used to leave the page blank.
+        if (!alreadyOnAuthRoute) {
+          window.location.replace("/auth/sign-in");
         }
 
         return Promise.reject(refreshError);

@@ -2,9 +2,8 @@ import type {
   DashboardWidgetId,
   Preferences,
 } from "@/types/preference.type";
-import { createWithEqualityFn } from "zustand/traditional";
+import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import { shallow } from "zustand/shallow";
 
 // =======================
 // 📦 CONSTANTS & DEFAULTS
@@ -19,6 +18,7 @@ const DEFAULT_PREFERENCES: Preferences = {
   dateFormat: "mdy",
   widgets: {
     analytics: true,
+    projectAnalytics: true,
     projectProgress: true,
     reminders: true,
     teamCollaboration: true,
@@ -49,15 +49,13 @@ type PreferenceStore = Preferences & {
 // 🎯 ZUSTAND STORE
 // =======================
 
-export const usePreferenceStore = createWithEqualityFn<PreferenceStore>()(
+export const usePreferenceStore = create<PreferenceStore>()(
   persist(
     (set) => ({
       ...DEFAULT_PREFERENCES,
-
       setPreferences: (preferences) => {
         set(preferences);
       },
-
       updatePreferences: (patch) => {
         set((state) => ({
           ...state,
@@ -75,7 +73,6 @@ export const usePreferenceStore = createWithEqualityFn<PreferenceStore>()(
             : state.widgets,
         }));
       },
-
       toggleWidget: (widgetId, visible) => {
         set((state) => ({
           widgets: {
@@ -84,7 +81,6 @@ export const usePreferenceStore = createWithEqualityFn<PreferenceStore>()(
           },
         }));
       },
-
       resetPreferences: () => {
         set(DEFAULT_PREFERENCES);
       },
@@ -92,7 +88,20 @@ export const usePreferenceStore = createWithEqualityFn<PreferenceStore>()(
     {
       name: "flowdo-preferences-v1",
       storage: createJSONStorage(() => localStorage),
+      // The default merge is shallow, which means a persisted `widgets` object
+      // replaces the defaults wholesale rather than filling in around them.
+      // Anyone who saved preferences before a widget existed would then read
+      // `undefined` for it — off, and an uncontrolled Switch in settings.
+      // Merging one level deeper lets a newly added widget fall back to its
+      // default while keeping every choice the user has actually made.
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<Preferences>;
+        return {
+          ...current,
+          ...saved,
+          widgets: { ...current.widgets, ...saved.widgets },
+        };
+      },
     }
-  ),
-  shallow
+  )
 );

@@ -2,7 +2,6 @@ import { useEffect, useState } from "react"
 import { ThemeProviderContext, type Theme } from "@/hooks/use-theme"
 import { applyAccentColor } from "@/lib/utils"
 import { usePreferenceStore } from "@/stores/preference.store"
-import { shallow } from "zustand/shallow"
 
 type ThemeProviderProps = {
   children: React.ReactNode
@@ -19,16 +18,12 @@ export function ThemeProvider({
   const [theme, setTheme] = useState<Theme>(
     () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
   )
-  const { accentColor, customAccentColor } = usePreferenceStore(
-    (state) => ({
-      accentColor: state.accentColor,
-      customAccentColor: state.customAccentColor,
-    }),
-    shallow
+  const accentColor = usePreferenceStore((state) => state.accentColor)
+  const customAccentColor = usePreferenceStore(
+    (state) => state.customAccentColor
   )
   const updatePreferences = usePreferenceStore(
-    (state) => state.updatePreferences,
-    shallow
+    (state) => state.updatePreferences
   )
 
   useEffect(() => {

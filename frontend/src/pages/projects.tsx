@@ -12,84 +12,74 @@ import {
 import { useActiveWorkspace } from "@/hooks/use-active-workspace";
 import { projectColumns } from "@/modules/projects/data/column";
 import CreateProjectModal from "@/modules/projects/modals/create-project";
-import { CirclePlus } from "lucide-react";
-import { useState } from "react";
+import { useFetchProjects } from "@/services/project/project.query";
+import { Plus } from "lucide-react";
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router";
-
-type Project = {
-  id: string;
-  name: string;
-  status: string;
-  totalTasks: number;
-  completedTasks: number;
-  dueDate: string;
-};
-
-const personalProjects: Project[] = [
-  {
-    id: "proj_101",
-    name: "Portfolio Website",
-    status: "Active",
-    totalTasks: 12,
-    completedTasks: 7,
-    dueDate: "2026-02-20",
-  },
-  {
-    id: "proj_102",
-    name: "React Certification Prep",
-    status: "Active",
-    totalTasks: 30,
-    completedTasks: 14,
-    dueDate: "2026-03-30",
-  },
-  {
-    id: "proj_103",
-    name: "Fitness Routine Plan",
-    status: "Completed",
-    totalTasks: 8,
-    completedTasks: 8,
-    dueDate: "2026-01-25",
-  },
-];
 
 const Projects = () => {
   const navigate = useNavigate();
   const activeWorkspace = useActiveWorkspace();
   const [createProjectModalOpen, setCreateProjectModalOpen] = useState(false);
-  const [projects, setProjects] = useState<Project[]>(personalProjects);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
+  const [search, setSearch] = useState("");
 
-  const handleBulkDelete = (rows: Project[]) => {
-    const selectedIds = new Set(rows.map((project) => project.id));
-    setProjects((prev) =>
-      prev.filter((project) => !selectedIds.has(project.id)),
-    );
-  };
+  // Stable so SearchInput's debounce effect doesn't re-fire every render — and a
+  // new term resets to page one in the same update, so no stale-page request
+  // slips out before the reset. SearchInput debounces these calls for us.
+  const handleSearchChange = useCallback((value: string) => {
+    setSearch(value);
+    setPage(1);
+  }, []);
+
+  const { data, isLoading } = useFetchProjects(activeWorkspace?.id ?? "", {
+    page,
+    limit,
+    // Omitted when empty so the query key and request match "no search" exactly.
+    search: search || undefined,
+  });
+
+  const projects = data?.projects ?? [];
+  const pagination = data?.pagination;
 
   return (
     <>
       <div className="space-y-4">
         <div>
-          <h1 className="font-semibold">Projects</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Projects</h1>
           <p className="text-sm text-muted-foreground">
             Manage your projects, tasks, and team activity in one place.
           </p>
         </div>
 
         <DataTable
-          data={projects || []}
+          data={projects}
           columns={projectColumns(activeWorkspace?.isPersonal ?? true)}
           usePortalForPaginator={false}
           onRowClick={(row) => navigate(`/projects/${row.id}`)}
           enableRowSelection
-          getRowId={(row) => (row as Project).id}
+          getRowId={(row) => row.id}
+          isLoading={isLoading}
           showPagination={true}
           showPreviousNext={true}
-          filterElement={({ selectedCount, selectedRows, clearSelection }) => (
+          currentPage={pagination?.page ?? page}
+          totalPages={pagination?.totalPages ?? 0}
+          totalItems={pagination?.total ?? 0}
+          pageSize={limit}
+          onPageChange={setPage}
+          onPageSizeChange={(size) => {
+            setLimit(size);
+            setPage(1);
+          }}
+          filterElement={({ selectedCount, clearSelection }) => (
             <div className="flex max-sm:flex-col max-sm:gap-3 md:items-center md:justify-between">
               <div className="flex max-sm:justify-between items-center gap-3">
                 <SearchInput
-                  placeholder="Search projects..."
+                  placeholder="Search projects…"
                   containerClassName="w-[300px]"
+                  defaultValue={search}
+                  onValueChange={handleSearchChange}
                 />
                 <Select>
                   <SelectTrigger className="md:w-fit bg-white dark:bg-neutral-800/45 border-none shadow-none">
@@ -104,10 +94,12 @@ const Projects = () => {
                     <SelectItem value="onHold">On Hold</SelectItem>
                   </SelectContent>
                 </Select>
+                {/* No `onDelete` until the backend exposes a DELETE route —
+                    the toolbar hides the destructive item when it's omitted,
+                    rather than offering a button that does nothing. */}
                 <BulkSelectionToolbar
                   selectedCount={selectedCount}
                   onClear={clearSelection}
-                  onDelete={() => handleBulkDelete(selectedRows)}
                 />
               </div>
 
@@ -116,7 +108,7 @@ const Projects = () => {
                   onClick={() => setCreateProjectModalOpen(true)}
                   className="text-white flex items-center gap-2"
                 >
-                  <CirclePlus className="size-4" /> Create a project
+                  <Plus className="size-4" /> Create a project
                 </Button>
               </div>
             </div>

@@ -1,114 +1,62 @@
-import { Bell, LogOut, MoreVertical, Search, User, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Button } from "../ui/button";
+import SearchInput from "@/components/form/search-input";
 import ModeToggle from "../mode-toggle";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
-import { Link } from "react-router";
-import SwitchWorkspace from "@/modules/navigation/dashboard-top-nav/switch-workspace";
+import UserMenu from "@/modules/navigation/dashboard-top-nav/user-menu";
+import { Button } from "../ui/button";
+import { cn } from "@/lib/utils";
+import { Search } from "lucide-react";
+
+// Notifications are parked until there is a service behind them. Restore the
+// import, the button below, and the `Notifications` cases in e2e/top-nav.spec.ts
+// together with it — a bell that opens nothing, or carries a fabricated count,
+// is worse than no bell.
+// import { Bell } from "lucide-react";
+// import { Button } from "../ui/button";
+// import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
 const TopNavigation = () => {
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const isMac = useMemo(() => {
-    if (typeof navigator === "undefined") return false;
-    return /Mac|iPhone|iPad/.test(navigator.userAgent);
-  }, []);
-  const shortcutType: "cmd" | "ctrl" = isMac ? "cmd" : "ctrl";
-  const [searchQuery, setSearchQuery] = useState<string>("");
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      const key = event.key.toLowerCase();
-      const isShortcut =
-        (isMac && event.metaKey && key === "f") ||
-        (!isMac && event.ctrlKey && key === "f");
-
-      if (isShortcut) {
-        event.preventDefault();
-        inputRef.current?.focus();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isMac]);
-
   return (
-    <div className="flex items-center justify-between w-full">
-      <div className="flex items-center gap-2 rounded-full bg-white dark:dark:bg-neutral-800/45 p-2.5 w-xs border border-slate-100/70 dark:border-neutral-800">
-        <Search className="size-5 text-muted-foreground" />
-        <input
-          ref={inputRef}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          name="app-search"
-          id="app-search"
-          value={searchQuery}
-          placeholder="Search task, project, team"
-          className="w-full border-none bg-transparent dark:placeholder:text-foreground text-sm outline-none"
-        />
-        {searchQuery.trim().length > 0 && (
-          <button className="cursor-pointer" onClick={() => setSearchQuery("")}>
-            <X className="size-3 text-muted-foreground" />
-          </button>
-        )}
-        <kbd className="hidden items-center gap-0.5 rounded bg-slate-100 dark:bg-neutral-800 px-1 py-0.5 text-[10px] font-medium text-gray-500/80 dark:text-foreground sm:flex">
-          {shortcutType === "cmd" ? (
-            <>
-              <span>⌘</span>
-              <span>F</span>
-            </>
-          ) : (
-            <>
-              <span>Ctrl</span>
-              <span>F</span>
-            </>
-          )}
-        </kbd>
-      </div>
-      <div className="flex items-center gap-2">
-        <Button
-          title="Notifications"
-          variant="outline"
-          size="icon-sm"
-          className="bg-primary hover:bg-primary/90 hover:dark:bg-primary/90 dark:bg-primary hover:text-white text-white border-slate-100/70 dark:border-neutral-800 cursor-pointer"
-        >
-          <Bell className="size-4" strokeWidth={2.5} />
-        </Button>
-        <ModeToggle />
-        <SwitchWorkspace />
-           <DropdownMenu>
-          <DropdownMenuTrigger asChild>
+    <div className="flex w-full items-center justify-between gap-3">
+      <SearchInput
+        shortcut="mod+k"
+        label="Search tasks, projects and teams"
+        placeholder="Search tasks, projects, teams…"
+        containerClassName="max-sm:hidden h-10 min-w-0 flex-1 py-0 sm:max-w-xs"
+      />
+
+      {/* One 40px row: the theme toggle, a rule, then the account trigger. */}
+      <div className="flex shrink-0 items-center max-sm:justify-end max-sm:flex-1 gap-1">
+        {/* <Tooltip>
+          <TooltipTrigger asChild>
             <Button
-              title="Account menu"
+              aria-label="Notifications"
               variant="ghost"
-              size="icon-sm"
-              className="cursor-pointer hover:bg-primary/90 text-muted-foreground hover:text-white"
+              size="icon-lg"
+              className="cursor-pointer rounded-lg text-muted-foreground hover:text-foreground"
             >
-              <MoreVertical className="size-4" />
+              <Bell aria-hidden="true" strokeWidth={1.8} className="size-5" />
             </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-40 p-2 bg-card! border-slate-200/70 dark:border-neutral-800">
-            <DropdownMenuItem asChild className="cursor-pointer">
-              <Link to="/settings" className="flex items-center gap-2">
-                <User className="size-4" />
-                Profile
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              variant="destructive"
-              className="cursor-pointer"
-            >
-              <LogOut className="size-4" />
-              Log out
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>     
+          </TooltipTrigger>
+          <TooltipContent>Notifications</TooltipContent>
+        </Tooltip> */}
+
+           <Button
+          aria-label="Search button"
+          size="icon-lg"
+          variant="ghost"
+          // onClick={() => setTheme(isDark ? "light" : "dark")}
+          className={cn(
+            "cursor-pointer rounded-lg text-muted-foreground hover:text-foreground",
+            // className,
+          )}
+        >
+         <Search className="size-5"/>
+        </Button>
+
+        <ModeToggle />
+
+        <div className="mx-1 h-6 w-px shrink-0 bg-border" />
+
+        <UserMenu />
       </div>
     </div>
   );

@@ -114,7 +114,10 @@ const FormSelect = ({
   );
 
   return (
-    <Field>
+    // gap-1! to match form-input, form-textarea and form-date-picker. Without it
+    // this fell back to the Field base gap-3, so a select placed beside any other
+    // field in a row sat 8px lower than its neighbour.
+    <Field className="gap-1!">
       <FieldLabel
         className={cn("text-sm font-medium relative", {
           "after:absolute after:content-['*'] after:top-0! -right-2.5": required,

@@ -1,14 +1,20 @@
-import type { LucideIcon } from "lucide-react";
-import {
-  CalendarDays,
-  FolderKanban,
-  LayoutDashboard,
-  LogOut,
-  Settings,
-  Users
-} from "lucide-react";
+import { Calendar2, Chart, FolderOpen, Icon, Profile2User, Setting } from "iconsax-reactjs";
+import { LogOut, type LucideIcon } from "lucide-react";
 
+/**
+ * A navigable sidebar row. Iconsax specifically, not `Icon | LucideIcon`: the
+ * sidebar swaps these between the Bold and Linear weights to mark the active
+ * page, and `variant` is a prop only Iconsax has — on the union, passing it is
+ * a type error, and at runtime React would forward it to the DOM.
+ */
 export type SidebarNavItem = {
+  label: string;
+  href: string | null;
+  icon: Icon;
+};
+
+/** The footer's action rows, which stay Lucide and carry no weight switch. */
+export type SidebarActionItem = {
   label: string;
   href: string | null;
   icon: LucideIcon;
@@ -18,22 +24,27 @@ export const sidebarMenuItems: SidebarNavItem[] = [
   {
     label: "Dashboard",
     href: "/",
-    icon: LayoutDashboard,
+    icon: Chart,
   },
   {
     label: "Projects",
     href: "/projects",
-    icon: FolderKanban,
+    icon: FolderOpen,
   },
+  // {
+  //   label: "Tasks",
+  //   href: "/tasks",
+  //   icon: FolderKanban,
+  // },
   {
     label: "Calendar",
     href: "/calendar",
-    icon: CalendarDays,
+    icon: Calendar2,
   },
   {
     label: "Team",
     href: "/team",
-    icon: Users,
+    icon: Profile2User,
   },
 ];
 
@@ -41,11 +52,11 @@ export const sidebarGeneralItems: SidebarNavItem[] = [
   {
     label: "Settings",    
     href: "/settings",
-    icon: Settings,
+    icon: Setting,
   },
 ];
 
-export const sidebarFooterItems: SidebarNavItem[] = [
+export const sidebarFooterItems: SidebarActionItem[] = [
   {
     label: "Log Out",
     href: null,

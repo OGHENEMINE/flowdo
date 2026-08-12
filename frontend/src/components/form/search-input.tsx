@@ -1,11 +1,14 @@
 import { cn } from "@/lib/utils";
-import { Search, X } from "lucide-react";
+import { Search, XIcon } from "lucide-react";
 import React, {
   useEffect,
+  useId,
+  useMemo,
   useRef,
   useState,
   type ChangeEvent,
   type InputHTMLAttributes,
+  type ReactNode,
   type Ref,
 } from "react";
 import { useDebounce } from "use-debounce";
@@ -24,6 +27,103 @@ function mergeRefs<T>(...refs: (Ref<T> | undefined)[]): Ref<T> {
   };
 }
 
+const isApplePlatform = () =>
+  typeof navigator !== "undefined" &&
+  /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
+
+type ShortcutParts = {
+  ctrl: boolean;
+  meta: boolean;
+  alt: boolean;
+  shift: boolean;
+  key: string;
+};
+
+/**
+ * Splits a combo like `"mod+shift+k"` into the modifier flags a KeyboardEvent
+ * exposes. `mod` is the portable modifier — ⌘ on Apple hardware, Ctrl anywhere
+ * else — so one declaration covers both platforms.
+ */
+const parseShortcut = (combo: string, apple: boolean): ShortcutParts | null => {
+  const parts = combo
+    .toLowerCase()
+    .split("+")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const key = parts.pop();
+  if (!key) return null;
+
+  const parsed: ShortcutParts = {
+    ctrl: false,
+    meta: false,
+    alt: false,
+    shift: false,
+    key,
+  };
+
+  for (const part of parts) {
+    switch (part) {
+      case "mod":
+        if (apple) parsed.meta = true;
+        else parsed.ctrl = true;
+        break;
+      case "ctrl":
+      case "control":
+        parsed.ctrl = true;
+        break;
+      case "meta":
+      case "cmd":
+      case "command":
+        parsed.meta = true;
+        break;
+      case "alt":
+      case "option":
+        parsed.alt = true;
+        break;
+      case "shift":
+        parsed.shift = true;
+        break;
+    }
+  }
+
+  return parsed;
+};
+
+/** The same combo as display tokens — `["⌘", "K"]` vs `["Ctrl", "K"]`. */
+const shortcutTokens = (combo: string, apple: boolean): string[] => {
+  const parts = combo
+    .toLowerCase()
+    .split("+")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const key = parts.pop() ?? "";
+
+  const modifiers = parts.map((part) => {
+    switch (part) {
+      case "mod":
+      case "meta":
+      case "cmd":
+      case "command":
+        return apple ? "⌘" : "Ctrl";
+      case "ctrl":
+      case "control":
+        return apple ? "⌃" : "Ctrl";
+      case "alt":
+      case "option":
+        return apple ? "⌥" : "Alt";
+      case "shift":
+        return apple ? "⇧" : "Shift";
+      default:
+        return part;
+    }
+  });
+
+  return [
+    ...modifiers,
+    key.length === 1 ? key.toUpperCase() : key.charAt(0).toUpperCase() + key.slice(1),
+  ];
+};
+
 interface SearchInputProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> {
   value?: string;
@@ -36,6 +136,17 @@ interface SearchInputProps
   isLoading?: boolean;
   label?: string;
   showLabel?: boolean;
+  /**
+   * Key combo that focuses the field from anywhere, e.g. `"mod+k"`. Also
+   * renders the matching hint unless `shortcutHint` overrides it.
+   */
+  shortcut?: string;
+  /**
+   * What the trailing `<kbd>` shows. Defaults to a platform-formatted render of
+   * `shortcut`. Pass `false` to bind the combo without advertising it, or pass
+   * a node (with no `shortcut`) to show a hint some parent already handles.
+   */
+  shortcutHint?: ReactNode | false;
   ref?: Ref<HTMLInputElement>;
 }
 
@@ -52,6 +163,8 @@ const SearchInput = ({
   isLoading = false,
   label = "Search",
   showLabel = false,
+  shortcut,
+  shortcutHint,
   ref,
   ...props
 }: SearchInputProps) => {
@@ -60,6 +173,8 @@ const SearchInput = ({
     defaultValue || "",
   );
   const internalRef = useRef<HTMLInputElement>(null);
+  const inputId = useId();
+  const apple = useMemo(() => isApplePlatform(), []);
 
   const currentValue = isControlled ? value : uncontrolledValue;
   const [debouncedValue] = useDebounce(currentValue, debounceMs);
@@ -67,6 +182,32 @@ const SearchInput = ({
   useEffect(() => {
     onValueChange?.(debouncedValue);
   }, [debouncedValue, onValueChange]);
+
+  useEffect(() => {
+    if (!shortcut) return;
+    const combo = parseShortcut(shortcut, apple);
+    if (!combo) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      // Exact match on every modifier, so "mod+k" doesn't also fire for
+      // Ctrl+Shift+K or Ctrl+Alt+K.
+      if (
+        event.key.toLowerCase() !== combo.key ||
+        event.ctrlKey !== combo.ctrl ||
+        event.metaKey !== combo.meta ||
+        event.altKey !== combo.alt ||
+        event.shiftKey !== combo.shift
+      ) {
+        return;
+      }
+      event.preventDefault();
+      internalRef.current?.focus();
+      internalRef.current?.select();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [shortcut, apple]);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const newValue = e.target.value;
@@ -87,22 +228,41 @@ const SearchInput = ({
   const showClear =
     showClearButton && currentValue && currentValue.trim().length > 0;
 
+  const hint =
+    shortcutHint === false
+      ? null
+      : (shortcutHint ??
+        (shortcut
+          ? shortcutTokens(shortcut, apple).map((token) => (
+              <span key={token}>{token}</span>
+            ))
+          : null));
+
   return (
     <div
       className={cn(
-        "flex items-center gap-2 rounded-full bg-white dark:bg-neutral-800/45 px-3 py-2 w-full border border-slate-100/70 dark:border-neutral-800",
+        "flex items-center gap-2 rounded-lg bg-white dark:bg-neutral-800/45 px-3 py-2 w-full border border-slate-100/70 dark:border-neutral-800 transition-shadow focus-within:ring-2 focus-within:ring-primary/30 focus-within:ring-offset-2 focus-within:ring-offset-background",
         containerClassName,
       )}
     >
-      <Search className="size-4 text-muted-foreground flex-shrink-0" />
-      <Label className={showLabel ? "" : "sr-only"}>{label}</Label>
+      <Search
+        className="size-4 text-muted-foreground flex-shrink-0"
+        strokeWidth={1.8}
+        aria-hidden="true"
+      />
+      <Label htmlFor={inputId} className={showLabel ? "" : "sr-only"}>
+        {label}
+      </Label>
       <input
+        id={inputId}
         ref={mergeRefs(ref, internalRef)}
-        type="text"
+        type="search"
         value={currentValue}
         onChange={handleChange}
         placeholder={placeholder}
-        className={`w-full border-none bg-transparent dark:placeholder:text-foreground text-sm outline-none ${className}`}
+        autoComplete="off"
+        spellCheck={false}
+        className={`w-full min-w-0 border-none bg-transparent dark:placeholder:text-foreground text-sm outline-none [&::-webkit-search-cancel-button]:appearance-none ${className}`}
         {...props}
       />
       {isLoading && (
@@ -110,14 +270,24 @@ const SearchInput = ({
           <div className="size-4 border-2 border-muted-foreground/30 border-t-muted-foreground rounded-full animate-spin" />
         </div>
       )}
+      {/* The hint occupies the clear button's slot, so the field's width never
+          changes as you type — it just swaps which affordance is showing. */}
+      {!showClear && !isLoading && hint && (
+        <kbd
+          aria-hidden="true"
+          className="hidden shrink-0 items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-500/80 dark:bg-neutral-700/60 dark:text-muted-foreground sm:flex"
+        >
+          {hint}
+        </kbd>
+      )}
       {showClear && !isLoading && (
         <button
           type="button"
-          className="cursor-pointer flex-shrink-0 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-full p-0.5 transition-colors"
+          className="inline-flex size-5 flex-shrink-0 items-center justify-center rounded-full bg-primary/5 leading-none transition-colors hover:bg-primary/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           onClick={handleClear}
           aria-label="Clear search"
         >
-          <X className="size-4 text-muted-foreground" />
+          <XIcon className="block size-3 text-primary" strokeWidth={2.5} />
         </button>
       )}
     </div>

@@ -1,10 +1,11 @@
 import {
-  createProjectController,
-  fetchProjectsController,
+  createProjectController, fetchProjectDetailController,
+  fetchProjectsController
 } from "@/controllers/index.js";
 import { AuthMiddleware, validateRequest } from "@/middleware/index.js";
 import {
   createProjectValidator,
+  fetchProjectParamsValidator,
   fetchProjectsQueryValidator,
   projectWorkspaceParamsValidator,
 } from "@/validators/index.js";
@@ -20,6 +21,14 @@ projectRouter.get(
     query: fetchProjectsQueryValidator,
   }),
   fetchProjectsController,
+);
+
+projectRouter.get(
+  "/:projectId",
+  validateRequest({
+    params: fetchProjectParamsValidator,
+  }),
+  fetchProjectDetailController,
 );
 
 projectRouter.post(

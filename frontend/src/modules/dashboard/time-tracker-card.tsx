@@ -72,8 +72,8 @@ const TimeTrackerCard = () => {
   return (
     <>
       {clockType === "tracker" && (
-        <Card className="bg-primary text-white shadow-none border-slate-200/70 gap-3 dark:border-neutral-800">
-          <CardHeader className="flex flex-row items-center justify-between">
+        <Card className="bg-primary h-full text-white shadow-none border-slate-200/70 gap-3 dark:border-neutral-800">
+          <CardHeader className="flex items-center justify-between">
             <CardTitle className="text-sm font-semibold tracking-tight">
               Time Tracker
             </CardTitle>
@@ -96,7 +96,9 @@ const TimeTrackerCard = () => {
               <Timer className="size-5" />
             </Button>
           </CardHeader>
-          <CardContent className="flex flex-col items-center gap-3">
+          {/* flex-1 + centred: the card fills its grid cell, so without this
+              the clock hugs the header and leaves the space below it dead. */}
+          <CardContent className="flex flex-1 min-h-0 flex-col items-center justify-center gap-3">
             <p className="text-3xl tracking-wider">{formatTime(time)}</p>
             <div className="flex items-center gap-2">
               <Button
@@ -132,7 +134,7 @@ const TimeTrackerCard = () => {
         </Card>
       )}
       {clockType === "countdown" && (
-        <Card className="bg-primary text-white shadow-none border-slate-200/70 gap-3 dark:border-neutral-800">
+        <Card className="bg-primary h-full text-white shadow-none border-slate-200/70 gap-3 dark:border-neutral-800">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-sm font-semibold tracking-tight">
               Stopwatch
@@ -152,7 +154,7 @@ const TimeTrackerCard = () => {
               <AlarmClock className="size-5" />
             </Button>
           </CardHeader>
-          <CardContent className="relative flex flex-col items-center gap-3">
+          <CardContent className="relative flex flex-1 min-h-0 flex-col items-center justify-center gap-3">
             {countdownStep === 1 && (
               <div>
                 <Label className="sr-only">Set Timer</Label>

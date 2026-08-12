@@ -42,6 +42,7 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-board-column: var(--board-column);
 }
 
 :root {
@@ -70,6 +71,50 @@
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: oklch(0.985 0 0);
+  /* A step below --sidebar, which the board sits on, so a column reads as a
+     recessed container. Measured at ~1.13:1 against the board — the same
+     separation Trello and Linear use: enough to bound the column, not enough to
+     compete with the cards inside it. */
+  --board-column: oklch(0.955 0 0);
+  /* The "nothing here" hatch, shared by the analytics bars and the progress
+     gauge so the two charts read as one system. Kept as four separate values
+     rather than a finished gradient because the two renderers differ: the bars
+     draw it with a CSS repeating-linear-gradient, while an SVG arc needs a
+     <pattern> and can only consume the numbers. Change it here, both follow. */
+  --hatch-angle: 45deg;
+  --hatch-line: 1.5px;
+  --hatch-gap: 5px;
+  --hatch-color: oklch(0.72 0.02 165);
+  /* Task Analytics' bar scale. Mixed from --primary rather than written out, so
+     the chart follows whatever accent is set — including the custom hex, which
+     no fixed palette could anticipate. The bar that was hardcoded emerald-900
+     stayed green on a blue chart.
+
+     Neither step needs a dark-mode twin, because the colours they mix *into*
+     already flip with the theme:
+
+       --card       white in light, near-black in dark  -> mixing toward it RECEDES
+       --foreground near-black in light, white in dark  -> mixing toward it ADVANCES
+
+     So "softer" and "stronger" keep meaning the same thing in both themes. That
+     is the whole trick, and it is why the old code needed two hardcoded values
+     (emerald-900 for light, emerald-300 for dark) to say one thing: a literal
+     colour has to be restated per theme, a direction does not.
+
+     --bar-soft is the exception, and it is worth saying why it does NOT mix
+     toward --card. Contrast is driven almost entirely by lightness, so fading a
+     bar toward the surface lowers it by construction — and how far you can fade
+     before breaking depends on where --primary happens to sit. Mixing 72% toward
+     --card measured 1.77:1 on the default accent in dark mode and 1.90:1 on
+     emerald in light: fine for one palette, broken for the next, which is no use
+     when the accent is user-chosen and can be an arbitrary hex.
+
+     So the soft step holds --primary's lightness and takes its chroma down
+     instead. A desaturated colour reads as quieter without moving toward the
+     background, which means the step inherits whatever contrast --primary
+     already had — in either theme, for any accent, including custom. */
+  --bar-soft: oklch(from var(--primary) l calc(c * 0.4) h);
+  --bar-strong: color-mix(in oklab, var(--primary) 80%, var(--foreground));
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -104,6 +149,12 @@
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
   --sidebar: oklch(0.205 0 0);
+  /* Darker than the board in dark mode rather than lighter: cards keep --card,
+     so the well has to recede beneath them, not rise toward them. */
+  --board-column: oklch(0.17 0 0);
+  /* Only the colour changes: the same stripe geometry, dimmed so it reads as
+     absence on a dark card instead of glowing off it. */
+  --hatch-color: oklch(0.42 0.015 165);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -111,6 +162,31 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* The hatch as a paintable surface. Declared as a utility rather than repeated
+   inline because two components need the identical stripe, and a gradient
+   written out twice drifts the first time one of them is tweaked.
+   transparent, not a background colour — so it can sit on a card or a chart
+   without carrying its own ground along with it. */
+/* The two derived bar steps as paintable surfaces, so a component asks for the
+   step by name instead of repeating the color-mix at each call site. */
+@utility bg-bar-soft {
+  background-color: var(--bar-soft);
+}
+
+@utility bg-bar-strong {
+  background-color: var(--bar-strong);
+}
+
+@utility bg-hatch {
+  background-image: repeating-linear-gradient(
+    var(--hatch-angle),
+    var(--hatch-color) 0,
+    var(--hatch-color) var(--hatch-line),
+    transparent var(--hatch-line),
+    transparent var(--hatch-gap)
+  );
 }
 
 @layer base {

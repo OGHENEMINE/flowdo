@@ -9,7 +9,7 @@ type EmptyComponentProps = {
   buttonLabel?: string;
   onButtonClick?: VoidFunction;
   buttonClassName?: string;
-  animationData?: any;
+  animationData?: string;
   showButton?: boolean;
 };
 

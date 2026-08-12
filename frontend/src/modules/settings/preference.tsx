@@ -18,21 +18,21 @@ import {
 import { useTheme, type Theme } from "@/hooks/use-theme";
 import {
   applyAccentColor,
-  formatDate,
-  formatTimeOfDay,
   type AccentColorPreference,
   type DashboardWidgetId,
   type DateFormatPreference,
   type LandingPagePreference,
   type TimeFormatPreference,
 } from "@/lib/utils";
+import { formatDate } from "@/utils/format-date";
 import { usePreferenceStore } from "@/stores/preference.store";
 import { CalendarClock, Check, LayoutGrid, SunMoon } from "lucide-react";
 import { useMemo } from "react";
-import { shallow } from "zustand/shallow";
+import { useShallow } from "zustand/react/shallow";
 import { ACCENT_COLORS } from "./data.tsx/preference";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useActiveWorkspace } from "@/hooks/use-active-workspace";
 
 const PREFERENCE_TABS = [
   {
@@ -69,6 +69,7 @@ const PREFERENCE_TABS = [
 
 const Preference = () => {
   const { theme, setTheme } = useTheme();
+  const { isPersonal } = useActiveWorkspace();
   const {
     landingPage,
     accentColor,
@@ -77,24 +78,19 @@ const Preference = () => {
     dateFormat,
     widgets,
   } = usePreferenceStore(
-    (state) => ({
+    useShallow((state) => ({
       landingPage: state.landingPage,
       accentColor: state.accentColor,
       customAccentColor: state.customAccentColor,
       timeFormat: state.timeFormat,
       dateFormat: state.dateFormat,
       widgets: state.widgets,
-    }),
-    shallow,
+    })),
   );
   const updatePreferences = usePreferenceStore(
     (state) => state.updatePreferences,
-    shallow,
   );
-  const toggleWidget = usePreferenceStore(
-    (state) => state.toggleWidget,
-    shallow,
-  );
+  const toggleWidget = usePreferenceStore((state) => state.toggleWidget);
 
   const preview = useMemo(() => {
     const date = new Date();
@@ -103,10 +99,12 @@ const Preference = () => {
     const end = new Date(date);
     end.setHours(16, 0, 0, 0);
 
+    const preference = { dateFormat, timeFormat };
+
     return {
-      date: formatDate(date, dateFormat),
-      start: formatTimeOfDay(start, timeFormat),
-      end: formatTimeOfDay(end, timeFormat),
+      date: formatDate(date, { preference }),
+      start: formatDate(start, { display: "time", preference }),
+      end: formatDate(end, { display: "time", preference }),
     };
   }, [dateFormat, timeFormat]);
 
@@ -157,7 +155,9 @@ const Preference = () => {
                 <div className="space-y-5">
                   <div className="flex items-start justify-between gap-6">
                     <div className="space-y-1">
-                      <p className="text-sm font-medium">Default landing page</p>
+                      <p className="text-sm font-medium">
+                        Default landing page
+                      </p>
                       <p className="text-sm text-muted-foreground">
                         Choose what opens first when you load the app.
                       </p>
@@ -205,6 +205,20 @@ const Preference = () => {
                       </div>
                       <div className="flex items-center justify-between gap-6">
                         <div className="space-y-0.5">
+                          <p className="text-sm">Project analytics</p>
+                          <p className="text-xs text-muted-foreground">
+                            Tasks completed each day this week.
+                          </p>
+                        </div>
+                        <Switch
+                          checked={widgets.projectAnalytics}
+                          onCheckedChange={(checked) =>
+                            setWidgetVisible("projectAnalytics", checked)
+                          }
+                        />
+                      </div>
+                      <div className="flex items-center justify-between gap-6">
+                        <div className="space-y-0.5">
                           <p className="text-sm">Project progress</p>
                           <p className="text-xs text-muted-foreground">
                             Progress visualization widget.
@@ -231,20 +245,23 @@ const Preference = () => {
                           }
                         />
                       </div>
-                      <div className="flex items-center justify-between gap-6">
-                        <div className="space-y-0.5">
-                          <p className="text-sm">Team collaboration</p>
-                          <p className="text-xs text-muted-foreground">
-                            Team activity widget.
-                          </p>
+                      {!isPersonal && (
+                        <div className="flex items-center justify-between gap-6">
+                          <div className="space-y-0.5">
+                            <p className="text-sm">Team collaboration</p>
+                            <p className="text-xs text-muted-foreground">
+                              Team activity widget.
+                            </p>
+                          </div>
+                          <Switch
+                            disabled={!isPersonal}
+                            checked={!isPersonal && widgets.teamCollaboration}
+                            onCheckedChange={(checked) =>
+                              setWidgetVisible("teamCollaboration", checked)
+                            }
+                          />
                         </div>
-                        <Switch
-                          checked={widgets.teamCollaboration}
-                          onCheckedChange={(checked) =>
-                            setWidgetVisible("teamCollaboration", checked)
-                          }
-                        />
-                      </div>
+                      )}
                       <div className="flex items-center justify-between gap-6">
                         <div className="space-y-0.5">
                           <p className="text-sm">Project list</p>
@@ -353,7 +370,9 @@ const Preference = () => {
                     </div>
                     <Select
                       value={theme}
-                      onValueChange={(value) => setThemePreference(value as Theme)}
+                      onValueChange={(value) =>
+                        setThemePreference(value as Theme)
+                      }
                     >
                       <SelectTrigger className="w-[220px]">
                         <SelectValue placeholder="Select a theme" />
@@ -372,7 +391,8 @@ const Preference = () => {
                     <div className="space-y-1">
                       <p className="text-sm font-medium">Accent color</p>
                       <p className="text-sm text-muted-foreground">
-                        Controls primary accents (active text, indicators, buttons).
+                        Controls primary accents (active text, indicators,
+                        buttons).
                       </p>
                     </div>
 
@@ -382,7 +402,9 @@ const Preference = () => {
                           key={value}
                           type="button"
                           onClick={() =>
-                            setAccentColorPreference(value as AccentColorPreference)
+                            setAccentColorPreference(
+                              value as AccentColorPreference,
+                            )
                           }
                           title={`${label} color picker`}
                           variant="outline"
