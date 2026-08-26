@@ -83,7 +83,7 @@ export const projectDetailDTO = (
   completedTasks,
 });
 
-type taskWithAssignee = Prisma.TaskGetPayload<{
+type taskWithRelations = Prisma.TaskGetPayload<{
   select: {
     id: true;
     title: true;
@@ -98,6 +98,7 @@ type taskWithAssignee = Prisma.TaskGetPayload<{
     createdAt: true;
     updatedAt: true;
     assignee: { select: { id: true; firstname: true; lastname: true } };
+    project: { select: { id: true; name: true } };
   };
 }>;
 
@@ -106,7 +107,7 @@ type taskWithAssignee = Prisma.TaskGetPayload<{
 // tell that apart from a field the endpoint declined to send. The assignee is
 // nested rather than flattened to a name so the client can key off the id —
 // two people can share a display name.
-export const taskDTO = (task: taskWithAssignee) => ({
+export const taskDTO = (task: taskWithRelations) => ({
   id: task.id,
   title: task.title,
   description: task.description,
@@ -122,6 +123,11 @@ export const taskDTO = (task: taskWithAssignee) => ({
   // move" the client can show without the app tracking edits itself.
   updatedAt: task.updatedAt,
   assignee: task.assignee,
+  // Nested for the same reason the assignee is: the id travels with the name, so
+  // the client can link to the project rather than match on a display string.
+  // `projectId` above stays — it is what a write sends back — and this is the
+  // readable half of the same relation.
+  project: task.project,
 });
 
 export const registerUserDTO = (user: User) => ({

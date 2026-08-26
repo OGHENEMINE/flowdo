@@ -19,6 +19,8 @@ import {
   userProfileDTO,
 } from "@/helpers/index.js";
 
+const MAX_ACTIVE_SESSIONS = 5;
+
 export const registerService = async (
   email: string,
   password: string,
@@ -82,6 +84,30 @@ export const loginService = async (
   if (!isPasswordValid) throw new BadRequestError("Invalid user credentials");
   const refreshToken = generateRefreshToken({ userId: user.id });
   const accessToken = generateAccessToken({ userId: user.id });
+
+  // Expired rows are dead keys, so drop them before counting — otherwise they
+  // would evict a live session to make room for the one we are about to mint.
+  await prisma.refreshToken.deleteMany({
+    where: { userId: user.id, expiresAt: { lt: new Date() } },
+  });
+
+  // Make room for this login. uuid(7) ids embed a timestamp in their leading
+  // bits, so ascending id order is oldest-session-first.
+  const activeSessions = await prisma.refreshToken.count({
+    where: { userId: user.id },
+  });
+  if (activeSessions >= MAX_ACTIVE_SESSIONS) {
+    const evictedSessions = await prisma.refreshToken.findMany({
+      where: { userId: user.id },
+      orderBy: { id: "asc" },
+      take: activeSessions - MAX_ACTIVE_SESSIONS + 1,
+      select: { id: true },
+    });
+    await prisma.refreshToken.deleteMany({
+      where: { id: { in: evictedSessions.map((session) => session.id) } },
+    });
+  }
+
   await prisma.refreshToken.create({
     data: {
       userId: user.id,

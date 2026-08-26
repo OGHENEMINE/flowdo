@@ -10,7 +10,7 @@ export const AUTH_ENDPOINTS = {
   },
   FETCH_REFRESH_TOKEN: {
     ROUTE: `${AUTH_BASE_URL}/refresh`,
-    QUERY_KEY: ["refresh-token"],
+    MUTATION_KEY: ["refresh-token"],
   },
   LOGOUT: {
     ROUTE: `${AUTH_BASE_URL}/logout`,

@@ -115,9 +115,9 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        // 🔥 Use raw axios (no interceptors)
-        const response = await axios.get(
+        const response = await axios.post(
           `${baseURL}${AUTH_ENDPOINTS.FETCH_REFRESH_TOKEN.ROUTE}`,
+          null,
           { withCredentials: true },
         );
 
@@ -151,10 +151,6 @@ api.interceptors.response.use(
 
         // Call your new store function directly
         useAuthStore.getState().clearAuth();
-
-        // Clear auth state (don’t nuke everything)
-        // resetStores(["auth"]);
-        // clearAuthStorage();
 
         // clearAuth() drops any stored redirect, so remember it afterwards.
         rememberPostLoginRedirect(returnTo);

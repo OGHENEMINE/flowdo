@@ -27,7 +27,7 @@ authRouter.post(
   loginController,
 );
 
-authRouter.get("/refresh", refreshController);
+authRouter.post("/refresh", refreshController);
 authRouter.post("/logout", AuthMiddleware, logoutController);
 authRouter.put(
   "/me",

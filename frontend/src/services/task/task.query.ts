@@ -23,11 +23,6 @@ import type {
 } from "./task.type";
 import type { ApiError } from "@/types/global.type";
 
-/**
- * The table view. `view` is fixed here rather than accepted, which is what makes
- * the narrowed return type honest: the backend picks its meta shape from `view`,
- * so a hook that owns `view` also knows which shape comes back.
- */
 export const useFetchTaskList = (
   workspaceId: string,
   params?: Omit<FetchTasksParams, "view" | "cursor">,
@@ -43,23 +38,11 @@ export const useFetchTaskList = (
     queryFn: () =>
       fetchTasks(workspaceId, query) as Promise<FetchTaskListResponse>,
     enabled: Boolean(workspaceId),
-    // Holds the previous page on screen while the next loads, so paging doesn't
-    // flash the empty state between requests.
     placeholderData: keepPreviousData,
     ...options,
   });
 };
 
-/**
- * One kanban column, paged by cursor as it is scrolled. Each column is its own
- * query because the board pages per status — a page taken across all four would
- * fill the columns unevenly.
- *
- * `cursor` stays out of the query key: it identifies a page *within* this
- * column, and putting it in the key would make every scroll a separate cache
- * entry instead of another page of this one — and would stop the drag
- * invalidation from matching.
- */
 export const useFetchTaskBoardColumn = (
   workspaceId: string,
   status: TaskStatus,

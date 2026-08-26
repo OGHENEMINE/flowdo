@@ -12,14 +12,10 @@ import type { Task } from "@/services/task/task.type";
 import type { ColumnDef } from "@tanstack/react-table";
 import { DueDateCell } from "./due-date-cell";
 import { MoreVertical } from "lucide-react";
-// Maximize3, not Eye. An eye means *watch / subscribe* in this product category
-// (Jira watchers, GitHub watch) and *show-hide* everywhere else; the item opens
-// the task's detail view, which is an expand. Same idea the projects table's
-// View item already renders with Lucide's Fullscreen.
 import { Maximize3, Trash } from "iconsax-reactjs";
+import { SortHeader } from "@/components/sort-header";
 
-// timeSpent is stored as whole seconds. Rendered as h/m so a long-running task
-// doesn't read as a five-digit number.
+
 const formatTimeSpent = (seconds: number) => {
   if (!seconds) return null;
   const hours = Math.floor(seconds / 3600);
@@ -41,14 +37,14 @@ export const listViewColumns = ({
 }): ColumnDef<Task>[] => [
   {
     accessorKey: "title",
-    header: "Task",
+    header: ({ column }) => <SortHeader column={column} title="Task" />,
     cell: ({ row }) => {
       return <p className="first-letter:uppercase">{row.original.title}</p>;
     },
   },
   {
     accessorKey: "status",
-    header: "Status",
+    header: ({ column }) => <SortHeader column={column} title="Status" />,
     cell: ({ row }) => (
       <ReusableBadge
         status={row.original.status}
@@ -58,7 +54,7 @@ export const listViewColumns = ({
   },
   {
     accessorKey: "priority",
-    header: "Priority",
+    header: ({ column }) => <SortHeader column={column} title="Priority" />,
     cell: ({ row }) => {
       const priority = row.original.priority;
       if (!priority) return <p className="text-muted-foreground">—</p>;
@@ -78,12 +74,12 @@ export const listViewColumns = ({
   },
   {
     accessorKey: "dueDate",
-    header: "Due Date",
+    header: ({ column }) => <SortHeader column={column} title="Due date" />,
     cell: ({ row }) => <DueDateCell value={row.original.dueDate} />,
   },
   {
     accessorKey: "assignee",
-    header: "Assignee",
+    header: ({ column }) => <SortHeader column={column} title="Assignee" />,
     cell: ({ row }) => {
       const assignee = row.original.assignee;
       return assignee ? (

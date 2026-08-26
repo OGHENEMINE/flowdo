@@ -4,6 +4,7 @@ import { DefaultLanding } from "@/pages/dashboard";
 import Projects from "@/pages/projects";
 import Settings from "@/pages/settings";
 import ProjectDetail from "@/pages/project-detail";
+import Tasks from "@/pages/tasks";
 
 // interface protectedRouteObject extends Omit<RouteObject, "children"> {
 //   permissions?: string[];
@@ -26,6 +27,10 @@ export const dashboardRoutes: RouteObject[] = [
       {
         path: "projects/:projectId",
         element: <ProjectDetail />,
+      },
+      {
+        path: "tasks",
+        element: <Tasks />,
       },
       {
         path: "settings",

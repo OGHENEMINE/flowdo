@@ -1,7 +1,7 @@
 import { UserAvatar } from "@/components/user-avatar";
 import { Button } from "@/components/ui/button";
 import { PenLine } from "lucide-react";
-import { menuItems } from "./data.tsx/preference";
+import { menuItems } from "./data.tsx";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "@radix-ui/react-scroll-area";
 import { useAuthStore } from "@/stores/auth.store";

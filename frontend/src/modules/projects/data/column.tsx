@@ -1,4 +1,5 @@
 import { ReusableBadge } from "@/components/reusable-badge";
+import { SortHeader } from "@/components/sort-header";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -23,11 +24,11 @@ import { Link } from "react-router";
 export const projectColumns = (isPersonal: boolean): ColumnDef<Project>[] => [
   {
     accessorKey: "name",
-    header: "Name",
+    header: ({ column }) => <SortHeader column={column} title="Name" />,
   },
   {
     accessorKey: "status",
-    header: "Status",
+    header: ({ column }) => <SortHeader column={column} title="Status" />,
     cell: ({ row }) => {
       return (
         <ReusableBadge
@@ -39,11 +40,11 @@ export const projectColumns = (isPersonal: boolean): ColumnDef<Project>[] => [
   },
   {
     accessorKey: "totalTasks",
-    header: "Tasks",
+    header: ({ column }) => <SortHeader column={column} title="Tasks" />,
   },
   {
     accessorKey: "dueDate",
-    header: "Due date",
+    header: ({ column }) => <SortHeader column={column} title="Due date" />,
     cell: ({ row }) => (
       <DueDateCell
         value={row.original.dueDate}
@@ -51,7 +52,17 @@ export const projectColumns = (isPersonal: boolean): ColumnDef<Project>[] => [
       />
     ),
   },
-  ...(!isPersonal ? [{ accessorKey: "members", header: "Members" }] : []),
+  ...(!isPersonal
+    ? [
+        {
+          accessorKey: "members",
+          enableSorting: false,
+          header: ({ column }) => (
+            <SortHeader column={column} title="Members" />
+          ),
+        } satisfies ColumnDef<Project>,
+      ]
+    : []),
   {
     id: "progress",
     header: "Progress",

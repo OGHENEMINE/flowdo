@@ -1,4 +1,4 @@
-import { Calendar2, Chart, FolderOpen, Icon, Profile2User, Setting } from "iconsax-reactjs";
+import { Calendar2, Chart, FolderOpen, Icon, Profile2User, Setting, TaskSquare } from "iconsax-reactjs";
 import { LogOut, type LucideIcon } from "lucide-react";
 
 /**
@@ -31,11 +31,14 @@ export const sidebarMenuItems: SidebarNavItem[] = [
     href: "/projects",
     icon: FolderOpen,
   },
-  // {
-  //   label: "Tasks",
-  //   href: "/tasks",
-  //   icon: FolderKanban,
-  // },
+  {
+    label: "Tasks",
+    href: "/tasks",
+    // TaskSquare, not Lucide's FolderKanban this was commented out with:
+    // `icon` is Iconsax's `Icon` so the sidebar can swap Linear/Bold to mark the
+    // active row, and a Lucide component has no `variant` to swap.
+    icon: TaskSquare,
+  },
   {
     label: "Calendar",
     href: "/calendar",

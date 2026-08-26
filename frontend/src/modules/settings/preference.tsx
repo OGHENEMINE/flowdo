@@ -29,7 +29,7 @@ import { usePreferenceStore } from "@/stores/preference.store";
 import { CalendarClock, Check, LayoutGrid, SunMoon } from "lucide-react";
 import { useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { ACCENT_COLORS } from "./data.tsx/preference";
+import { ACCENT_COLORS } from "./data.tsx";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useActiveWorkspace } from "@/hooks/use-active-workspace";

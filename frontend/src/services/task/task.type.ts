@@ -1,17 +1,8 @@
-/** Mirrors the TaskStatus enum in the backend prisma schema. */
 export type TaskStatus = "to_do" | "in_progress" | "on_hold" | "done";
 
-/** Mirrors the TaskPriority enum in the backend prisma schema. */
 export type TaskPriority = "low" | "medium" | "high" | "urgent";
 
-/** Mirrors TASK_VIEWS in the backend task validator. */
 export type TaskView = "list" | "kanban";
-
-/**
- * Nested rather than flattened to a display name, because the backend sends the
- * id alongside it — two people can share a name, so anything keyed off the
- * assignee has to key off the id.
- */
 export interface TaskAssignee {
   id: string;
   firstname: string;
@@ -19,10 +10,16 @@ export interface TaskAssignee {
 }
 
 /**
- * The shape `taskDTO` returns on the backend. `dueDate` and `createdAt` are
- * Prisma `DateTime`s serialised to ISO strings over the wire. `projectId` stays
- * null for a workspace-level task rather than being omitted.
+ * The project a task belongs to, joined into the task query rather than fetched
+ * per row. Nested for the same reason the assignee is — the id rides along with
+ * the name, so a cell can link to the project instead of matching on a string.
+ * Null for a workspace-level task.
  */
+export interface TaskProject {
+  id: string;
+  name: string;
+}
+
 export interface Task {
   id: string;
   title: string;
@@ -46,9 +43,13 @@ export interface Task {
    */
   updatedAt: string;
   assignee: TaskAssignee | null;
+  /**
+   * The readable half of `projectId` above. Both are sent: a write echoes the
+   * id, and this is what a table cell renders.
+   */
+  project: TaskProject | null;
 }
 
-/** The `meta` block for `?view=list` — a numbered table pager. */
 export interface TaskListPagination {
   page: number;
   limit: number;
@@ -58,32 +59,17 @@ export interface TaskListPagination {
   hasPreviousPage: boolean;
 }
 
-/**
- * The `meta` block for `?view=kanban`, which pages by cursor rather than offset
- * so dragging a card between columns can't make a scrolling column skip or
- * repeat rows. `total` is the column count on the first request and null on
- * every scroll fetch after it — the client keeps the number it already holds.
- */
 export interface TaskBoardPagination {
   limit: number;
   total: number | null;
   nextCursor: string | null;
   hasNextPage: boolean;
 }
-
-/**
- * Query string for GET /workspaces/:workspaceId/tasks. `page` belongs to the
- * list view and `cursor` to kanban — the backend rejects the pairing that does
- * not match `view` rather than ignoring it.
- */
 export interface FetchTasksParams {
   projectId?: string;
-  // A user id, or the literal "unassigned" to ask for tasks with no assignee.
   assigneeId?: string;
   view?: TaskView;
   status?: TaskStatus;
-  // Case-insensitive substring over title and description; applies to both
-  // views. Sent only when non-empty — an empty box omits the param entirely.
   search?: string;
   page?: number;
   cursor?: string;
@@ -95,7 +81,6 @@ export interface FetchTasksResponse {
   pagination: TaskListPagination | TaskBoardPagination;
 }
 
-/** What `?view=list` answers with — a table page and its total. */
 export interface FetchTaskListResponse {
   tasks: Task[];
   pagination: TaskListPagination;
@@ -107,32 +92,16 @@ export interface FetchTaskBoardResponse {
   pagination: TaskBoardPagination;
 }
 
-/**
- * `status` and `timeSpent` are deliberately absent: a new task is always to_do
- * at 0, from the model's own defaults. Both move by PATCH afterwards — status as
- * a card is dragged, timeSpent from the time tracker.
- */
 export interface CreateTaskPayload {
   title: string;
   description?: string;
-  // Omitted for a workspace-level task, which the schema allows.
   projectId?: string;
   assigneeId?: string;
   priority?: TaskPriority;
-  // ISO 8601 *with offset* — the backend validator rejects any other format.
   dueDate?: string;
 }
 
 export type CreateTaskResponse = Task;
-
-/**
- * Every field is optional and the request carries only what changed. Absent
- * means "leave alone"; an explicit `null` means "clear it" — the backend
- * preserves that difference, so sending `undefined` is not the same as `null`.
- *
- * `status` and `position` together are what a drag sends: the column it landed
- * in and where within it.
- */
 export interface UpdateTaskPayload {
   title?: string;
   description?: string | null;

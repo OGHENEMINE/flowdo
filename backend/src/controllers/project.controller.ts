@@ -26,7 +26,6 @@ export const fetchProjectsController = async (
     sortBy,
     sortOrder,
   });
-
   res.status(200).json({
     status: "success",
     message: "Projects fetched successfully",

@@ -9,7 +9,7 @@ import {
 import { Key, Laptop, Lock, Eye } from "lucide-react";
 import Password from "./password";
 import Sessions from "./sessions";
-import Twofa from "./Two-fa";
+import Twofa from "./two-fa";
 import Privacy from "./privacy";
 
 const SECURITY_TABS = [

@@ -16,8 +16,6 @@ export const fetchTasks = async (
   const res = await api.get(TASK_ENDPOINT.FETCH_TASKS.ROUTE(workspaceId), {
     params,
   });
-  // Same split as the project list: rows in `data`, the pagination block beside
-  // it in `meta`. Which meta shape arrives depends on `view`.
   return { tasks: res.data.data, pagination: res.data.meta };
 };
 

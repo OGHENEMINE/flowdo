@@ -24,14 +24,10 @@ export const PROJECT_SORT_FIELDS = [
   "dueDate",
   "timeSpent",
   "createdAt",
-  // Not a column: it is the ratio of done tasks to all tasks, computed by the
-  // list query's aggregate. Sorting it has to happen in SQL, because the
-  // database applies ORDER BY before LIMIT/OFFSET pick the page.
+  "totalTasks",
   "progress",
 ] as const;
 
-// The service switches exhaustively on this, so adding a field above without
-// handling it there is a compile error rather than a silent unsorted response.
 export type ProjectSortField = (typeof PROJECT_SORT_FIELDS)[number];
 
 export const fetchProjectsQueryValidator = z.object({
@@ -41,7 +37,6 @@ export const fetchProjectsQueryValidator = z.object({
     .int("Page must be a whole number")
     .min(1, "Page must be at least 1")
     .default(1),
-  // Capped so ?limit=999999 cannot be used to exhaust the database.
   limit: z.coerce
     .number({ error: "Limit must be a number" })
     .int("Limit must be a whole number")
@@ -56,7 +51,6 @@ export const fetchProjectsQueryValidator = z.object({
     .default("desc"),
 });
 
-// Post-validation shape: page/limit are already numbers here, not query strings.
 export type FetchProjectsQuery = z.infer<typeof fetchProjectsQueryValidator>;
 
 export const createProjectValidator = z.object({
@@ -70,8 +64,6 @@ export const createProjectValidator = z.object({
     .trim()
     .max(1000, "Project description must be at most 1000 characters")
     .optional(),
-  // Strict ISO 8601 only. z.coerce.date() would accept "12/25/2026", which is
-  // day/month ambiguous across locales.
   dueDate: z.iso
     .datetime({ offset: true, error: "Due date must be an ISO 8601 date-time" })
     .transform((value) => new Date(value))

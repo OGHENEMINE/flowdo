@@ -1,9 +1,9 @@
-import SearchInput from "@/components/form/search-input";
-import ModeToggle from "../mode-toggle";
-import UserMenu from "@/modules/navigation/dashboard-top-nav/user-menu";
-import { Button } from "../ui/button";
-import { cn } from "@/lib/utils";
-import { Search } from "lucide-react";
+import SearchInput from '@/components/form/search-input';
+import ModeToggle from '../mode-toggle';
+import UserMenu from '@/modules/navigation/dashboard-top-nav/user-menu';
+import { Button } from '../ui/button';
+import { cn } from '@/lib/utils';
+import { Search } from 'lucide-react';
 
 // Notifications are parked until there is a service behind them. Restore the
 // import, the button below, and the `Notifications` cases in e2e/top-nav.spec.ts
@@ -24,7 +24,7 @@ const TopNavigation = () => {
       />
 
       {/* One 40px row: the theme toggle, a rule, then the account trigger. */}
-      <div className="flex shrink-0 items-center max-sm:justify-end max-sm:flex-1 gap-1">
+      <div className="flex shrink-0 items-center gap-1 max-sm:flex-1 max-sm:justify-end">
         {/* <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -39,23 +39,21 @@ const TopNavigation = () => {
           <TooltipContent>Notifications</TooltipContent>
         </Tooltip> */}
 
-           <Button
+        <Button
           aria-label="Search button"
           size="icon-lg"
           variant="ghost"
           // onClick={() => setTheme(isDark ? "light" : "dark")}
           className={cn(
-            "cursor-pointer rounded-lg text-muted-foreground hover:text-foreground",
+            'text-muted-foreground hover:text-foreground cursor-pointer rounded-lg md:hidden'
             // className,
           )}
         >
-         <Search className="size-5"/>
+          <Search className="size-5" />
         </Button>
 
         <ModeToggle />
-
-        <div className="mx-1 h-6 w-px shrink-0 bg-border" />
-
+        <div className="bg-border mx-1 h-6 w-px shrink-0" />
         <UserMenu />
       </div>
     </div>

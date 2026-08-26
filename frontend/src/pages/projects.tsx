@@ -12,10 +12,24 @@ import {
 import { useActiveWorkspace } from "@/hooks/use-active-workspace";
 import { projectColumns } from "@/modules/projects/data/column";
 import CreateProjectModal from "@/modules/projects/modals/create-project";
+import { SortMenu } from "@/components/sort-menu";
 import { useFetchProjects } from "@/services/project/project.query";
+import type { ProjectSortField } from "@/services/project/project.type";
+import type { SortingState } from "@tanstack/react-table";
 import { Plus } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router";
+
+// The fields the backend will actually order on, in the order the mobile menu
+// lists them. Each id is also the table column's id, so the column headers and
+// the menu drive one sorting state. Members and Progress are left out: the
+// column headers opt out of sorting for the same reason.
+const SORT_FIELDS: { id: ProjectSortField; label: string }[] = [
+  { id: "name", label: "Name" },
+  { id: "status", label: "Status" },
+  { id: "totalTasks", label: "Tasks" },
+  { id: "dueDate", label: "Due date" },
+];
 
 const Projects = () => {
   const navigate = useNavigate();
@@ -24,20 +38,26 @@ const Projects = () => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
   const [search, setSearch] = useState("");
+  const [sorting, setSorting] = useState<SortingState>([]);
 
-  // Stable so SearchInput's debounce effect doesn't re-fire every render — and a
-  // new term resets to page one in the same update, so no stale-page request
-  // slips out before the reset. SearchInput debounces these calls for us.
   const handleSearchChange = useCallback((value: string) => {
     setSearch(value);
     setPage(1);
   }, []);
 
+  const handleSortingChange = useCallback((next: SortingState) => {
+    setSorting(next);
+    setPage(1);
+  }, []);
+
+  const activeSort = sorting[0];
+
   const { data, isLoading } = useFetchProjects(activeWorkspace?.id ?? "", {
     page,
     limit,
-    // Omitted when empty so the query key and request match "no search" exactly.
     search: search || undefined,
+    sortBy: activeSort ? (activeSort.id as ProjectSortField) : undefined,
+    sortOrder: activeSort ? (activeSort.desc ? "desc" : "asc") : undefined,
   });
 
   const projects = data?.projects ?? [];
@@ -72,9 +92,11 @@ const Projects = () => {
             setLimit(size);
             setPage(1);
           }}
+          sorting={sorting}
+          onSortingChange={handleSortingChange}
           filterElement={({ selectedCount, clearSelection }) => (
             <div className="flex max-sm:flex-col max-sm:gap-3 md:items-center md:justify-between">
-              <div className="flex max-sm:justify-between items-center gap-3">
+              <div className="flex flex-wrap max-sm:justify-between items-center gap-3">
                 <SearchInput
                   placeholder="Search projects…"
                   containerClassName="w-[300px]"
@@ -103,7 +125,14 @@ const Projects = () => {
                 />
               </div>
 
-              <div className="flex max-sm:justify-between items-center gap-3">
+              <div className="flex items-center gap-3">
+                <SortMenu
+                  className="md:hidden"
+                  fields={SORT_FIELDS}
+                  sorting={sorting}
+                  onSortingChange={handleSortingChange}
+                />
+
                 <Button
                   onClick={() => setCreateProjectModalOpen(true)}
                   className="text-white flex items-center gap-2"

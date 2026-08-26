@@ -32,6 +32,7 @@ model RefreshToken {
   token     String   @unique
   rememberMe Boolean @default(false)
   expiresAt DateTime
+  createdAt DateTime @default(now())
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@index([userId])
@@ -86,11 +87,6 @@ model Project {
   members     ProjectMember[]
   tasks       Task[]
   @@index([workspaceId, status])
-  // GIN trigram indexes backing the list endpoint's case-insensitive substring
-  // search (name/description ILIKE '%term%'). Modelled here only so migrate stops
-  // proposing to drop them — the CREATE EXTENSION + CREATE INDEX live in the raw
-  // migration 20260804120000_add_trgm_search_indexes, which Prisma cannot emit
-  // for an extension operator class. `map` pins the names to that migration's.
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Project_name_trgm_idx")
   @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "Project_description_trgm_idx")
 }
@@ -121,21 +117,12 @@ model Task {
   priority    TaskPriority?
   dueDate     DateTime?
   timeSpent   Int           @default(0)
-  // Sort key within a kanban column. A float so dropping between two cards is
-  // the midpoint of their positions — one row updated, rather than renumbering
-  // every card below the insert. Set at creation from the clock, so a column
-  // reads newest-first until someone drags something.
   position    Float         @default(0)
   workspaceId String
   projectId   String?
   assigneeId  String?
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
-  // When this task last entered `done`, and null whenever it is not done.
-  // updatedAt cannot stand in for it: any edit to a finished task — a rename,
-  // a due-date change — moves updatedAt, which would report that task as
-  // completed again today. Set and cleared in updateTaskService on a real
-  // status transition only, so editing a done task leaves the date alone.
   completedAt DateTime?
   workspace   WorkSpace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   project     Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
@@ -143,21 +130,9 @@ model Task {
   @@index([workspaceId])
   @@index([projectId])
   @@index([assigneeId])
-  // Backs the analytics read, which filters one workspace by a completedAt
-  // range. Nulls are the common case — every task that is not done carries
-  // one — but they sort together at one end of the index, so a range scan
-  // steps over them rather than through them.
   @@index([workspaceId, completedAt])
-  // The two board reads, in the column order they filter and sort by. The
-  // trailing pair is the sort key itself, so the kanban cursor walks the index
-  // instead of sorting a filtered heap — ORDER BY position, id is already the
-  // index's own order. id stays on the end because position is not unique:
-  // repeated midpoint drops can land two cards on the same value.
   @@index([projectId, status, position, id])
   @@index([workspaceId, status, position, id])
-  // GIN trigram indexes backing the list endpoint's case-insensitive substring
-  // search (title/description ILIKE '%term%'); see the Project ones. Created by
-  // the raw migration 20260804120000_add_trgm_search_indexes; `map` pins names.
   @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "Task_title_trgm_idx")
   @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "Task_description_trgm_idx")
 }

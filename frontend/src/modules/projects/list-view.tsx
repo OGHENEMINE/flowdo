@@ -23,25 +23,18 @@ const ListView = ({
   const [openedTask, setOpenedTask] = useState<Task | null>(null);
   const [search] = useQueryState("search", parseAsString.withDefault(""));
 
-  // The header owns the search box and writes ?search=; a new term has to send
-  // the table back to page one, or you can land past the last page of results.
-  // Done during render by comparing against the term the current page belongs to
-  // — React's recommended alternative to a setState-in-effect.
   const [pagedSearch, setPagedSearch] = useState(search);
   if (search !== pagedSearch) {
     setPagedSearch(search);
     setPage(1);
   }
 
-  // Memoized because react-table takes `columns` as a stable reference — rebuilt
-  // every render, it tears down and remounts the table on each keystroke above.
   const columns = useMemo(() => listViewColumns({ onViewTask: setOpenedTask }), []);
 
   const { data, isLoading } = useFetchTaskList(activeWorkspace?.id ?? "", {
     projectId,
     page,
     limit,
-    // Omitted when empty so the query key and request match "no search" exactly.
     search: search || undefined,
   });
 

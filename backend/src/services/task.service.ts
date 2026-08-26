@@ -26,6 +26,11 @@ const taskSelect = {
   createdAt: true,
    updatedAt: true,
   assignee: { select: { id: true, firstname: true, lastname: true } },
+  // Joined in the same query rather than left to the client to resolve: the
+  // workspace-wide task list shows which project each row came from, and
+  // fetching that per row would be one request per task. Null for a
+  // workspace-level task, which is a real answer and not a missing one.
+  project: { select: { id: true, name: true } },
 } satisfies Prisma.TaskSelect;
 
 export type GetTasksInput = {
@@ -66,9 +71,6 @@ export const fetchTasksService = async ({
   if (!membership) throw new ForbiddenError("No workspace access");
 
   if (projectId) {
-    // Belonging to the workspace is not belonging to the project. Checked before
-    // anything reads the project, which is what makes an unknown projectId fail
-    // as 403 rather than 404 — the same order fetchProjectService uses.
     const projectMembership = await prisma.projectMember.findUnique({
       where: {
         projectId_userId: {
@@ -100,22 +102,7 @@ export const fetchTasksService = async ({
     // Only narrows when the client asked for a column. Kanban sends it once per
     // column; the table leaves it off and pages across all statuses.
     ...(status ? { status } : {}),
-    // Narrowing only — never an ordering. "Just my tasks" is the same query with
-    // one more equality, so it costs the board nothing and stays identical
-    // across both views. A caller may filter by any member's id, not only their
-    // own: the gates below already decide which tasks are visible at all, so
-    // this cannot widen what a non-member can reach.
-    //
-    // Compared against undefined, not for truthiness: null is a meaningful value
-    // here — the unassigned filter — and a falsy check would silently drop it
-    // and answer with every task instead.
     ...(assigneeId !== undefined ? { assigneeId } : {}),
-    // Case-insensitive substring over title/description. Nested under AND rather
-    // than spread in as another OR: the no-project branch below already puts an
-    // OR on this object, and two OR keys would silently drop the first — the same
-    // trap the kanban boardWhere guards against. AND joins its entries, so this
-    // reads as (title OR description) AND (membership OR). Empty string is no
-    // filter, so a blank box adds no predicate.
     ...(search
       ? {
           AND: [
@@ -129,17 +116,8 @@ export const fetchTasksService = async ({
         }
       : {}),
     ...(projectId
-      ? // Both ids, not just the project: the pair is what the gate above
-        // authorised, and a task carries its own workspaceId independently of
-        // its project's.
-        { projectId }
+      ? { projectId }
       : {
-          // No project named, so the list spans the workspace — and workspace
-          // membership alone must not surface tasks from projects the caller
-          // cannot see. Same rule fetchProjectsService applies to projects,
-          // expressed as a filter rather than a refusal. Project-less tasks have
-          // no project members to check, so the workspace gate is the only one
-          // they can have.
           OR: [
             { projectId: null },
             { project: { members: { some: { userId } } } },
@@ -147,18 +125,9 @@ export const fetchTasksService = async ({
         }),
   };
 
-  // An explicit ?limit= still wins over either view's default.
   const pageSize = limit ?? TASK_VIEW_LIMITS[view];
 
   if (view === "kanban") {
-    // The cursor stays a task id on the wire, and its position is resolved
-    // here. Sending both would push the composite key into the client and make
-    // every caller reproduce the ordering rule.
-    //
-    // Scoped to the workspace so a task the caller cannot see is not usable as
-    // an anchor. A cursor that no longer resolves is rejected rather than
-    // ignored: silently restarting from the top would re-serve page one forever
-    // to a column that is scrolling.
     const cursorTask = cursor
       ? await prisma.task.findFirst({
           where: { id: cursor, workspaceId },
@@ -169,20 +138,6 @@ export const fetchTasksService = async ({
     if (cursor && !cursorTask)
       throw new BadRequestError("Cursor no longer exists; reload the board");
 
-    // Keyset, not offset. A board is mutated by ordinary use — dragging a card
-    // changes its status, which moves it between columns — so the rows before an
-    // offset shift while the column is being scrolled, and OFFSET then re-sends
-    // rows already held or steps over rows never seen. Anchoring on the last id
-    // instead makes the next page independent of anything inserted or moved
-    // above it.
-    //
-    // id is the anchor because it is uuid v7: unique, time-ordered, and already
-    // the primary key. createdAt is TIMESTAMP(3), so ties are ordinary on a bulk
-    // insert and it would need a tiebreaker column dragged through the cursor.
-    // Ordering by id alone is the same creation order the list view shows.
-    // Nested under AND rather than spread in: `where` already carries its own
-    // OR for the no-project case, and two OR keys on one object would silently
-    // drop the first.
     const boardWhere: Prisma.TaskWhereInput = cursorTask
       ? {
           AND: [
@@ -200,21 +155,12 @@ export const fetchTasksService = async ({
     const rows = await prisma.task.findMany({
       where: boardWhere,
       select: taskSelect,
-      // position is the user's own ordering; id breaks ties, which repeated
-      // midpoint drops can produce. Both descending, so a column reads
-      // newest-first until someone drags something.
       orderBy: [{ position: "desc" }, { id: "desc" }],
-      // One more than asked for: if it comes back, there is another page. That
-      // answers hasNextPage without a second COUNT on every scroll.
       take: pageSize + 1,
     });
 
     const hasNextPage = rows.length > pageSize;
     const tasks = hasNextPage ? rows.slice(0, pageSize) : rows;
-
-    // The column's badge needs a total, but only the first request does: every
-    // scroll after that reuses the number the client already holds. Counting on
-    // each fetch is the one part of infinite scroll that stays O(n).
     const total = cursor ? null : await prisma.task.count({ where });
 
     return {

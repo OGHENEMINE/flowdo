@@ -9,6 +9,9 @@ export type ProjectSortField =
   | "dueDate"
   | "timeSpent"
   | "createdAt"
+  // Like progress, an aggregate rather than a column — see the backend's
+  // PROJECT_SORT_COLUMNS.
+  | "totalTasks"
   // Sorted by the backend's aggregate, not by a column. Projects with no tasks
   // have no progress to speak of, so they sort last whichever way you order it.
   | "progress";

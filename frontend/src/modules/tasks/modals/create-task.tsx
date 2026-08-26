@@ -170,6 +170,7 @@ const CreateTaskModal = ({
             disabled={!isValid}
             isLoading={isCreatingTask}
             loadingText="Creating..."
+            className="text-white"
             type="submit"
           >
             Create
