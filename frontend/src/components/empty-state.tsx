@@ -1,6 +1,13 @@
-import { lazy, Suspense, type FC, type ReactNode, useEffect, useState } from "react";
-import { Button } from "./ui/button";
-import type { DotLottie } from "@lottiefiles/dotlottie-react";
+import { Button } from './ui/button';
+import type { DotLottie } from '@lottiefiles/dotlottie-react';
+import {
+  lazy,
+  Suspense,
+  type FC,
+  type ReactNode,
+  useEffect,
+  useState,
+} from 'react';
 
 type EmptyComponentProps = {
   title?: ReactNode;
@@ -14,19 +21,19 @@ type EmptyComponentProps = {
 };
 
 const DotLottieReactLazy = lazy(() =>
-  import("@lottiefiles/dotlottie-react").then((module) => ({
+  import('@lottiefiles/dotlottie-react').then((module) => ({
     default: module.DotLottieReact,
-  })),
+  }))
 );
 
 const EmptyState: FC<EmptyComponentProps> = ({
-  title = "No item found",
-  subtitle = "There is currently no data to display.",
+  title = 'No item found',
+  subtitle = 'There is currently no data to display.',
   icon,
-  buttonLabel = "Refresh",
+  buttonLabel = 'Refresh',
   onButtonClick,
-  buttonClassName = "mt-2",
-  animationData = "https://lottie.host/654048fa-de81-4cba-992b-c62459fa1449/pFfE0waTtx.lottie",
+  buttonClassName = 'mt-2',
+  animationData = 'https://lottie.host/654048fa-de81-4cba-992b-c62459fa1449/pFfE0waTtx.lottie',
   showButton = !!onButtonClick,
 }) => {
   const [dotLottie, setDotLottie] = useState<DotLottie | null>(null);
@@ -41,7 +48,7 @@ const EmptyState: FC<EmptyComponentProps> = ({
       dotLottie.play();
     };
 
- // Add event listener for complete event
+    // Add event listener for complete event
     dotLottie.addEventListener('complete', handleComplete);
 
     // Cleanup
@@ -59,13 +66,13 @@ const EmptyState: FC<EmptyComponentProps> = ({
             loop
             autoplay
             dotLottieRefCallback={setDotLottie}
-            className="w-[300px] h-[300px] mx-auto"
+            className="mx-auto h-[300px] w-[300px]"
           />
         </Suspense>
       )}
       {icon}
       <div className="flex flex-col items-center justify-center gap-1">
-        <p className="text-center text-lg font-semibold text-foreground">
+        <p className="text-foreground text-center text-lg font-semibold">
           {title}
         </p>
         <p className="text-center text-xs text-gray-500">{subtitle}</p>

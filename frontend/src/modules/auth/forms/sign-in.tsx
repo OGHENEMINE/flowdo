@@ -1,25 +1,25 @@
-import FormCheckbox from "@/components/form/form-checkbox";
-import FormInput from "@/components/form/form-input";
-import { Button } from "@/components/ui/button";
-import { FieldGroup } from "@/components/ui/field";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm } from "react-hook-form";
-import { LockKeyholeIcon, MailIcon } from "lucide-react";
-import { SignInSchema, type SignInSchemaType } from "@/schema/auth/sign-in";
-import { Link } from "react-router";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { useLogin } from "@/services/auth/auth.query";
-import { toast } from "sonner";
-import { toastError } from "@/utils/toast-error";
-import { useAuthStore } from "@/stores/auth.store";
-import { useShallow } from "zustand/react/shallow";
+import FormCheckbox from '@/components/form/form-checkbox';
+import FormInput from '@/components/form/form-input';
+import { Button } from '@/components/ui/button';
+import { FieldGroup } from '@/components/ui/field';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { SignInSchema, type SignInSchemaType } from '@/schema/auth/sign-in';
+import { useLogin } from '@/services/auth/auth.query';
+import { useAuthStore } from '@/stores/auth.store';
+import { toastError } from '@/utils/toast-error';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { LockKeyholeIcon, MailIcon } from 'lucide-react';
+import { Controller, useForm } from 'react-hook-form';
+import { Link } from 'react-router';
+import { toast } from 'sonner';
+import { useShallow } from 'zustand/react/shallow';
 
 const SignInForm = () => {
   const { setUser, setAccessToken } = useAuthStore(
     useShallow((state) => ({
       setUser: state.setUser,
       setAccessToken: state.setAccessToken,
-    })),
+    }))
   );
   const {
     handleSubmit,
@@ -28,8 +28,8 @@ const SignInForm = () => {
   } = useForm<SignInSchemaType>({
     // mode: "all",
     defaultValues: {
-      email: "",
-      password: "",
+      email: '',
+      password: '',
       rememberMe: false,
     },
     resolver: zodResolver(SignInSchema),
@@ -37,7 +37,7 @@ const SignInForm = () => {
 
   const { mutate: login, isPending: isLoggingIn } = useLogin({
     onSuccess: (data) => {
-      toast.success("Login successful");
+      toast.success('Login successful');
       setUser(data.user);
       setAccessToken(data.accessToken);
       // No navigate() here: AuthLayout owns the redirect and restores the route
@@ -96,7 +96,7 @@ const SignInForm = () => {
             )}
           />
 
-          <div className="flex items-center justify-between w-full">
+          <div className="flex w-full items-center justify-between">
             <Controller
               name="rememberMe"
               control={control}
@@ -111,7 +111,7 @@ const SignInForm = () => {
               )}
             />
             <Link
-              className="w-full text-right text-primary text-sm underline"
+              className="text-primary w-full text-right text-sm underline"
               to="#"
             >
               Forgot password
@@ -122,11 +122,11 @@ const SignInForm = () => {
         <Button
           size="lg"
           disabled={isLoggingIn}
-          className="w-full bg-primary text-white flex items-center my-5"
+          className="bg-primary my-5 flex w-full items-center text-white"
         >
-          {isLoggingIn ? "Signing in..." : "Sign In"}
+          {isLoggingIn ? 'Signing in...' : 'Sign In'}
         </Button>
-        <p className="flex items-center justify-center text-sm text-muted-foreground gap-1">
+        <p className="text-muted-foreground flex items-center justify-center gap-1 text-sm">
           <span>Don't have an account?</span>
           <Link className="text-primary underline" to="/auth/sign-up">
             <span>Sign Up</span>

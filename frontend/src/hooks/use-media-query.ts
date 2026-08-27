@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
 /**
  * @description
@@ -11,23 +11,24 @@ import { useState, useEffect } from 'react';
  // true
  */
 const useMediaQuery = (query: string) => {
-  const [matches, setMatches] = useState(false);
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      const mediaQuery = window.matchMedia(query);
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia(query);
+      mediaQuery.addEventListener('change', onStoreChange);
 
-    const handleMediaQueryChange = (event: MediaQueryListEvent) => {
-      setMatches(event.matches);
-    };
-    mediaQuery.addEventListener('change', handleMediaQueryChange);
-    setMatches(mediaQuery.matches);
+      return () => {
+        mediaQuery.removeEventListener('change', onStoreChange);
+      };
+    },
+    [query]
+  );
 
-    return () => {
-      mediaQuery.removeEventListener('change', handleMediaQueryChange);
-    };
-  }, [query]);
-
-  return matches;
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => false
+  );
 };
 
 export { useMediaQuery };

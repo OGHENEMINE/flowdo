@@ -1,17 +1,17 @@
+import TasksCard from './tasks-card';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
+import CreateTaskModal from '@/modules/tasks/modals/create-task';
+import type { Task, TaskStatus } from '@/services/task/task.type';
+import { useDroppable } from '@dnd-kit/core';
 import {
   SortableContext,
   verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import type { Task, TaskStatus } from "@/services/task/task.type";
-import TasksCard from "./tasks-card";
-import { useDroppable } from "@dnd-kit/core";
-import { cn } from "@/lib/utils";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
-import { Add } from "iconsax-reactjs";
-import CreateTaskModal from "@/modules/tasks/modals/create-task";
-import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+} from '@dnd-kit/sortable';
+import { Add } from 'iconsax-reactjs';
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router';
 
 /**
  * Keyed by status id, not by the display label. The colours used to be selected
@@ -29,23 +29,23 @@ const COLUMN_ACCENT: Record<TaskStatus, { dot: string; count: string }> = {
   // holds the most cards both overstates "not started yet" and blunts red where
   // it does mean something. Matches ReusableBadge's `to_do`.
   to_do: {
-    dot: "bg-gray-500",
-    count: "bg-gray-500/10 text-gray-700 dark:text-gray-300",
+    dot: 'bg-gray-500',
+    count: 'bg-gray-500/10 text-gray-700 dark:text-gray-300',
   },
   in_progress: {
-    dot: "bg-blue-500",
-    count: "bg-blue-500/10 text-blue-700 dark:text-blue-300",
+    dot: 'bg-blue-500',
+    count: 'bg-blue-500/10 text-blue-700 dark:text-blue-300',
   },
   // -800 rather than the -700 the other two use: amber and green are the
   // lightest hues at any given step, and both measured just under the 4.5:1
   // floor at -700 (4.45 and 4.38) over their own tint.
   on_hold: {
-    dot: "bg-amber-500",
-    count: "bg-amber-500/10 text-amber-800 dark:text-amber-300",
+    dot: 'bg-amber-500',
+    count: 'bg-amber-500/10 text-amber-800 dark:text-amber-300',
   },
   done: {
-    dot: "bg-green-600",
-    count: "bg-green-600/10 text-green-800 dark:text-green-300",
+    dot: 'bg-green-600',
+    count: 'bg-green-600/10 text-green-800 dark:text-green-300',
   },
 };
 
@@ -56,10 +56,10 @@ const COLUMN_ACCENT: Record<TaskStatus, { dot: string; count: string }> = {
  * that they fill by dragging.
  */
 const EMPTY_COPY: Record<TaskStatus, string> = {
-  to_do: "No tasks yet. Add one to get started.",
-  in_progress: "Nothing in progress. Drag a task here to pick it up.",
-  on_hold: "Nothing on hold. Drag a task here to park it.",
-  done: "Nothing finished yet. Drag a task here when it’s done.",
+  to_do: 'No tasks yet. Add one to get started.',
+  in_progress: 'Nothing in progress. Drag a task here to pick it up.',
+  on_hold: 'Nothing on hold. Drag a task here to park it.',
+  done: 'Nothing finished yet. Drag a task here when it’s done.',
 };
 
 type Props = {
@@ -105,7 +105,7 @@ const KanbanColumn = ({
   // To Do only: CreateTaskPayload carries no status, so the API creates every
   // task as to_do. An add button under any other column would drop the card in
   // a different column than the one it was clicked under.
-  const canAddHere = column.id === "to_do";
+  const canAddHere = column.id === 'to_do';
   const accent = COLUMN_ACCENT[column.id];
 
   // State, not a ref, so attaching the observer is driven by the node actually
@@ -127,7 +127,7 @@ const KanbanColumn = ({
       ([entry]) => {
         if (entry.isIntersecting && !isFetchingNextPage) onLoadMore();
       },
-      { root: scrollRoot, rootMargin: "120px" },
+      { root: scrollRoot, rootMargin: '120px' }
     );
 
     observer.observe(sentinel);
@@ -138,16 +138,16 @@ const KanbanColumn = ({
     <div
       ref={setNodeRef}
       className={cn(
-        "flex flex-col rounded-lg p-2",
-        "bg-board-column",
-        "transition-colors duration-150",
-        isOver && "bg-primary/5 ring-2 ring-inset ring-primary/40",
+        'flex flex-col rounded-lg p-2',
+        'bg-board-column',
+        'transition-colors duration-150',
+        isOver && 'bg-primary/5 ring-primary/40 ring-2 ring-inset'
       )}
     >
-      <div className="sticky top-0 z-10 -m-2 mb-0 flex h-10 items-center justify-between gap-2 rounded-t-lg bg-board-column p-2 pb-1">
-        <h2 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground">
+      <div className="bg-board-column sticky top-0 z-10 -m-2 mb-0 flex h-10 items-center justify-between gap-2 rounded-t-lg p-2 pb-1">
+        <h2 className="text-foreground flex min-w-0 items-center gap-2 text-sm font-semibold">
           <span
-            className={cn("size-2.5 shrink-0 rounded-full", accent.dot)}
+            className={cn('size-2.5 shrink-0 rounded-full', accent.dot)}
             aria-hidden="true"
           />
           <span className="min-w-0 truncate">{column.title}</span>
@@ -156,8 +156,8 @@ const KanbanColumn = ({
         <div className="flex shrink-0 items-center gap-1">
           <p
             className={cn(
-              "rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums",
-              accent.count,
+              'rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums',
+              accent.count
             )}
           >
             {total ?? tasks.length}
@@ -170,7 +170,7 @@ const KanbanColumn = ({
               size="icon-sm"
               aria-label="Add task"
               onClick={() => setCreateTaskModalOpen(true)}
-              className="size-7 cursor-pointer text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground size-7 cursor-pointer"
             >
               <Add className="size-4" aria-hidden="true" />
             </Button>
@@ -185,8 +185,8 @@ const KanbanColumn = ({
           ))}
         </div>
       ) : tasks.length === 0 ? (
-        <div className="mt-3 flex flex-1 flex-col items-center justify-start gap-3 rounded-md border border-dashed border-border px-3 py-6">
-          <p className="text-pretty text-center text-xs leading-relaxed text-muted-foreground">
+        <div className="border-border mt-3 flex flex-1 flex-col items-center justify-start gap-3 rounded-md border border-dashed px-3 py-6">
+          <p className="text-muted-foreground text-center text-xs leading-relaxed text-pretty">
             {EMPTY_COPY[column.id]}
           </p>
 

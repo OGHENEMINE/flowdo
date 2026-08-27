@@ -1,6 +1,6 @@
-import { resolvePostLoginRedirect } from "@/lib/post-login-redirect";
-import { useAuthStore } from "@/stores/auth.store";
-import { Navigate, Outlet, useLocation } from "react-router";
+import { resolvePostLoginRedirect } from '@/lib/post-login-redirect';
+import { useAuthStore } from '@/stores/auth.store';
+import { Navigate, Outlet, useLocation } from 'react-router';
 
 const AuthLayout = () => {
   const user = useAuthStore((state) => state.user);
@@ -14,7 +14,7 @@ const AuthLayout = () => {
   }
 
   return (
-    <div className="relative flex items-center justify-center h-dvh overflow-hidden max-sm:p-4">
+    <div className="relative flex h-dvh items-center justify-center overflow-hidden max-sm:p-4">
       <Outlet />
     </div>
   );

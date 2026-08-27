@@ -1,10 +1,10 @@
-import type { RouteObject } from "react-router";
-import DashboardLayout from "../components/layouts/dashboard-layout";
-import { DefaultLanding } from "@/pages/dashboard";
-import Projects from "@/pages/projects";
-import Settings from "@/pages/settings";
-import ProjectDetail from "@/pages/project-detail";
-import Tasks from "@/pages/tasks";
+import DashboardLayout from '../components/layouts/dashboard-layout';
+import { DefaultLanding } from '@/pages/dashboard';
+import ProjectDetail from '@/pages/project-detail';
+import Projects from '@/pages/projects';
+import Settings from '@/pages/settings';
+import Tasks from '@/pages/tasks';
+import type { RouteObject } from 'react-router';
 
 // interface protectedRouteObject extends Omit<RouteObject, "children"> {
 //   permissions?: string[];
@@ -13,7 +13,7 @@ import Tasks from "@/pages/tasks";
 
 export const dashboardRoutes: RouteObject[] = [
   {
-    path: "/",
+    path: '/',
     element: <DashboardLayout />,
     children: [
       {
@@ -21,19 +21,19 @@ export const dashboardRoutes: RouteObject[] = [
         element: <DefaultLanding />,
       },
       {
-        path: "projects",
+        path: 'projects',
         element: <Projects />,
       },
       {
-        path: "projects/:projectId",
+        path: 'projects/:projectId',
         element: <ProjectDetail />,
       },
       {
-        path: "tasks",
+        path: 'tasks',
         element: <Tasks />,
       },
       {
-        path: "settings",
+        path: 'settings',
         element: <Settings />,
       },
     ],

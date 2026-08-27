@@ -1,5 +1,6 @@
-import { Switch } from "@/components/ui/switch";
-import { useState } from "react";
+import { Switch } from '@/components/ui/switch';
+import { useState } from 'react';
+
 const Privacy = () => {
   const [privacySettings, setPrivacySettings] = useState({
     showOnlineStatus: true,
@@ -9,10 +10,10 @@ const Privacy = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between rounded-lg border border-slate-200/70 bg-card p-4 dark:border-neutral-800">
+      <div className="bg-card flex items-center justify-between rounded-lg border border-slate-200/70 p-4 dark:border-neutral-800">
         <div className="space-y-0.5">
           <p className="text-sm font-medium">Show online status</p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-muted-foreground text-xs">
             Let others see when you're online
           </p>
         </div>
@@ -27,12 +28,12 @@ const Privacy = () => {
         />
       </div>
 
-      <div className="flex items-center justify-between rounded-lg border border-slate-200/70 bg-card p-4 dark:border-neutral-800">
+      <div className="bg-card flex items-center justify-between rounded-lg border border-slate-200/70 p-4 dark:border-neutral-800">
         <div className="space-y-0.5">
           <p className="text-sm font-medium">
             Activity visibility to teammates
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-muted-foreground text-xs">
             Allow team members to see your recent activity
           </p>
         </div>
@@ -47,10 +48,10 @@ const Privacy = () => {
         />
       </div>
 
-      <div className="flex items-center justify-between rounded-lg border border-slate-200/70 bg-card p-4 dark:border-neutral-800">
+      <div className="bg-card flex items-center justify-between rounded-lg border border-slate-200/70 p-4 dark:border-neutral-800">
         <div className="space-y-0.5">
           <p className="text-sm font-medium">Allow mentions & notifications</p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-muted-foreground text-xs">
             Receive notifications when someone mentions you
           </p>
         </div>

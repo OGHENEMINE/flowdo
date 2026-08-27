@@ -1,8 +1,8 @@
-export type TaskStatus = "to_do" | "in_progress" | "on_hold" | "done";
+export type TaskStatus = 'to_do' | 'in_progress' | 'on_hold' | 'done';
 
-export type TaskPriority = "low" | "medium" | "high" | "urgent";
+export type TaskPriority = 'low' | 'medium' | 'high' | 'urgent';
 
-export type TaskView = "list" | "kanban";
+export type TaskView = 'list' | 'kanban';
 export interface TaskAssignee {
   id: string;
   firstname: string;

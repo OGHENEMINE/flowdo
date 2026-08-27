@@ -1,21 +1,25 @@
-import { ReusableTabs } from "@/components/reusable-tabs";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
-import { Switch } from "@/components/ui/switch";
+import { ACCENT_COLORS } from './data.tsx';
+import { ReusableTabs } from '@/components/reusable-tabs';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { useTheme, type Theme } from "@/hooks/use-theme";
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import { Switch } from '@/components/ui/switch';
+import { useActiveWorkspace } from '@/hooks/use-active-workspace';
+import { useTheme, type Theme } from '@/hooks/use-theme';
 import {
   applyAccentColor,
   type AccentColorPreference,
@@ -23,47 +27,43 @@ import {
   type DateFormatPreference,
   type LandingPagePreference,
   type TimeFormatPreference,
-} from "@/lib/utils";
-import { formatDate } from "@/utils/format-date";
-import { usePreferenceStore } from "@/stores/preference.store";
-import { CalendarClock, Check, LayoutGrid, SunMoon } from "lucide-react";
-import { useMemo } from "react";
-import { useShallow } from "zustand/react/shallow";
-import { ACCENT_COLORS } from "./data.tsx";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { useActiveWorkspace } from "@/hooks/use-active-workspace";
+} from '@/lib/utils';
+import { usePreferenceStore } from '@/stores/preference.store';
+import { formatDate } from '@/utils/format-date';
+import { CalendarClock, Check, LayoutGrid, SunMoon } from 'lucide-react';
+import { useMemo } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 
 const PREFERENCE_TABS = [
   {
-    value: "dashboard",
+    value: 'dashboard',
     label: (
       <>
         <LayoutGrid className="h-4 w-4" />
         Dashboard
       </>
     ),
-    contentProps: { className: "pt-4" },
+    contentProps: { className: 'pt-4' },
   },
   {
-    value: "dateTime",
+    value: 'dateTime',
     label: (
       <>
         <CalendarClock className="h-4 w-4" />
         Date & time
       </>
     ),
-    contentProps: { className: "pt-4" },
+    contentProps: { className: 'pt-4' },
   },
   {
-    value: "appearance",
+    value: 'appearance',
     label: (
       <>
         <SunMoon className="h-4 w-4" />
         Appearance
       </>
     ),
-    contentProps: { className: "pt-4" },
+    contentProps: { className: 'pt-4' },
   },
 ] as const;
 
@@ -85,10 +85,10 @@ const Preference = () => {
       timeFormat: state.timeFormat,
       dateFormat: state.dateFormat,
       widgets: state.widgets,
-    })),
+    }))
   );
   const updatePreferences = usePreferenceStore(
-    (state) => state.updatePreferences,
+    (state) => state.updatePreferences
   );
   const toggleWidget = usePreferenceStore((state) => state.toggleWidget);
 
@@ -103,8 +103,8 @@ const Preference = () => {
 
     return {
       date: formatDate(date, { preference }),
-      start: formatDate(start, { display: "time", preference }),
-      end: formatDate(end, { display: "time", preference }),
+      start: formatDate(start, { display: 'time', preference }),
+      end: formatDate(end, { display: 'time', preference }),
     };
   }, [dateFormat, timeFormat]);
 
@@ -134,12 +134,12 @@ const Preference = () => {
   };
 
   const setCustomAccentColorPreference = (value: string) => {
-    applyAccentColor("custom", value);
-    updatePreferences({ accentColor: "custom", customAccentColor: value });
+    applyAccentColor('custom', value);
+    updatePreferences({ accentColor: 'custom', customAccentColor: value });
   };
 
   return (
-    <Card className="bg-card border-slate-200/70 dark:border-neutral-800 shadow-none">
+    <Card className="bg-card border-slate-200/70 shadow-none dark:border-neutral-800">
       <CardHeader>
         <CardTitle>Preferences</CardTitle>
         <CardDescription>
@@ -158,7 +158,7 @@ const Preference = () => {
                       <p className="text-sm font-medium">
                         Default landing page
                       </p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-muted-foreground text-sm">
                         Choose what opens first when you load the app.
                       </p>
                     </div>
@@ -183,7 +183,7 @@ const Preference = () => {
                   <div className="space-y-3">
                     <div className="space-y-1">
                       <p className="text-sm font-medium">Show/hide widgets</p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-muted-foreground text-sm">
                         Fine-tune what appears on your dashboard.
                       </p>
                     </div>
@@ -192,56 +192,56 @@ const Preference = () => {
                       <div className="flex items-center justify-between gap-6">
                         <div className="space-y-0.5">
                           <p className="text-sm">Overview cards</p>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-muted-foreground text-xs">
                             Top project summary cards.
                           </p>
                         </div>
                         <Switch
                           checked={widgets.analytics}
                           onCheckedChange={(checked) =>
-                            setWidgetVisible("analytics", checked)
+                            setWidgetVisible('analytics', checked)
                           }
                         />
                       </div>
                       <div className="flex items-center justify-between gap-6">
                         <div className="space-y-0.5">
                           <p className="text-sm">Project analytics</p>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-muted-foreground text-xs">
                             Tasks completed each day this week.
                           </p>
                         </div>
                         <Switch
                           checked={widgets.projectAnalytics}
                           onCheckedChange={(checked) =>
-                            setWidgetVisible("projectAnalytics", checked)
+                            setWidgetVisible('projectAnalytics', checked)
                           }
                         />
                       </div>
                       <div className="flex items-center justify-between gap-6">
                         <div className="space-y-0.5">
                           <p className="text-sm">Project progress</p>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-muted-foreground text-xs">
                             Progress visualization widget.
                           </p>
                         </div>
                         <Switch
                           checked={widgets.projectProgress}
                           onCheckedChange={(checked) =>
-                            setWidgetVisible("projectProgress", checked)
+                            setWidgetVisible('projectProgress', checked)
                           }
                         />
                       </div>
                       <div className="flex items-center justify-between gap-6">
                         <div className="space-y-0.5">
                           <p className="text-sm">Reminders</p>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-muted-foreground text-xs">
                             Upcoming meeting and quick actions.
                           </p>
                         </div>
                         <Switch
                           checked={widgets.reminders}
                           onCheckedChange={(checked) =>
-                            setWidgetVisible("reminders", checked)
+                            setWidgetVisible('reminders', checked)
                           }
                         />
                       </div>
@@ -249,7 +249,7 @@ const Preference = () => {
                         <div className="flex items-center justify-between gap-6">
                           <div className="space-y-0.5">
                             <p className="text-sm">Team collaboration</p>
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-muted-foreground text-xs">
                               Team activity widget.
                             </p>
                           </div>
@@ -257,7 +257,7 @@ const Preference = () => {
                             disabled={!isPersonal}
                             checked={!isPersonal && widgets.teamCollaboration}
                             onCheckedChange={(checked) =>
-                              setWidgetVisible("teamCollaboration", checked)
+                              setWidgetVisible('teamCollaboration', checked)
                             }
                           />
                         </div>
@@ -265,28 +265,28 @@ const Preference = () => {
                       <div className="flex items-center justify-between gap-6">
                         <div className="space-y-0.5">
                           <p className="text-sm">Project list</p>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-muted-foreground text-xs">
                             Quick access to projects.
                           </p>
                         </div>
                         <Switch
                           checked={widgets.projectList}
                           onCheckedChange={(checked) =>
-                            setWidgetVisible("projectList", checked)
+                            setWidgetVisible('projectList', checked)
                           }
                         />
                       </div>
                       <div className="flex items-center justify-between gap-6">
                         <div className="space-y-0.5">
                           <p className="text-sm">Time tracker</p>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-muted-foreground text-xs">
                             Timer and countdown widget.
                           </p>
                         </div>
                         <Switch
                           checked={widgets.timeTracker}
                           onCheckedChange={(checked) =>
-                            setWidgetVisible("timeTracker", checked)
+                            setWidgetVisible('timeTracker', checked)
                           }
                         />
                       </div>
@@ -302,7 +302,7 @@ const Preference = () => {
                   <div className="flex items-start justify-between gap-6">
                     <div className="space-y-1">
                       <p className="text-sm font-medium">Date format</p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-muted-foreground text-sm">
                         Affects date previews and reminders.
                       </p>
                     </div>
@@ -328,7 +328,7 @@ const Preference = () => {
                   <div className="flex items-start justify-between gap-6">
                     <div className="space-y-1">
                       <p className="text-sm font-medium">Time format</p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-muted-foreground text-sm">
                         Choose 12-hour or 24-hour time.
                       </p>
                     </div>
@@ -348,9 +348,9 @@ const Preference = () => {
                     </Select>
                   </div>
 
-                  <div className="rounded-lg border border-slate-200/70 bg-card px-4 py-3 dark:border-neutral-800">
+                  <div className="bg-card rounded-lg border border-slate-200/70 px-4 py-3 dark:border-neutral-800">
                     <p className="text-sm font-medium">Preview</p>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-muted-foreground text-sm">
                       {preview.date} · {preview.start} - {preview.end}
                     </p>
                   </div>
@@ -364,7 +364,7 @@ const Preference = () => {
                   <div className="flex items-start justify-between gap-6">
                     <div className="space-y-1">
                       <p className="text-sm font-medium">Theme</p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-muted-foreground text-sm">
                         Light, Dark, or follow your system setting.
                       </p>
                     </div>
@@ -390,7 +390,7 @@ const Preference = () => {
                   <div className="flex items-start justify-between gap-6">
                     <div className="space-y-1">
                       <p className="text-sm font-medium">Accent color</p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-muted-foreground text-sm">
                         Controls primary accents (active text, indicators,
                         buttons).
                       </p>
@@ -403,22 +403,22 @@ const Preference = () => {
                           type="button"
                           onClick={() =>
                             setAccentColorPreference(
-                              value as AccentColorPreference,
+                              value as AccentColorPreference
                             )
                           }
                           title={`${label} color picker`}
                           variant="outline"
-                          className="cursor-pointer p-0 group relative h-9 w-9 rounded-full transition-all hover:scale-105 hover:shadow-lg border-none outline-none"
+                          className="group relative h-9 w-9 cursor-pointer rounded-full border-none p-0 transition-all outline-none hover:scale-105 hover:shadow-lg"
                           style={{
                             backgroundColor: color,
                             border:
                               accentColor === value
                                 ? `2px solid hsl(var(--background))`
-                                : "2px solid transparent",
+                                : '2px solid transparent',
                             boxShadow:
                               accentColor === value
                                 ? `0 0 0 2px hsl(var(--background)), 0 0 0 4px ${color}`
-                                : "none",
+                                : 'none',
                           }}
                         >
                           {accentColor === value && (
@@ -430,18 +430,18 @@ const Preference = () => {
                         type="button"
                         title="Custom color"
                         variant="outline"
-                        className="cursor-pointer p-0 group relative h-9 w-9 rounded-full transition-all hover:scale-105 hover:shadow-lg border-none outline-none overflow-hidden"
+                        className="group relative h-9 w-9 cursor-pointer overflow-hidden rounded-full border-none p-0 transition-all outline-none hover:scale-105 hover:shadow-lg"
                         style={{
                           backgroundImage:
-                            "conic-gradient(from 180deg, #ff3b30, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff3b30)",
+                            'conic-gradient(from 180deg, #ff3b30, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff3b30)',
                           border:
-                            accentColor === "custom"
+                            accentColor === 'custom'
                               ? `2px solid hsl(var(--background))`
-                              : "2px solid transparent",
+                              : '2px solid transparent',
                           boxShadow:
-                            accentColor === "custom"
+                            accentColor === 'custom'
                               ? `0 0 0 2px hsl(var(--background)), 0 0 0 4px ${customAccentColor}`
-                              : "none",
+                              : 'none',
                         }}
                       >
                         <Input
@@ -452,7 +452,7 @@ const Preference = () => {
                             setCustomAccentColorPreference(e.target.value)
                           }
                         />
-                        {accentColor === "custom" && (
+                        {accentColor === 'custom' && (
                           <Check className="absolute inset-0 m-auto size-5 text-white drop-shadow-md" />
                         )}
                       </Button>

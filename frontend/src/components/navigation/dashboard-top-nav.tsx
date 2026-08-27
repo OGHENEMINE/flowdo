@@ -1,8 +1,8 @@
-import SearchInput from '@/components/form/search-input';
 import ModeToggle from '../mode-toggle';
-import UserMenu from '@/modules/navigation/dashboard-top-nav/user-menu';
 import { Button } from '../ui/button';
+import SearchInput from '@/components/form/search-input';
 import { cn } from '@/lib/utils';
+import UserMenu from '@/modules/navigation/dashboard-top-nav/user-menu';
 import { Search } from 'lucide-react';
 
 // Notifications are parked until there is a service behind them. Restore the

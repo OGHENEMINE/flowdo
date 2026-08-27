@@ -30,12 +30,17 @@ This admin console provides administrators with powerful tools to:
 ## Features
 
 <!-- - 🔐 **Secure Authentication** - Role-based access control -->
+
 - 📊 **Analytics Dashboard** - Real-time platform metrics
 - 👥 **User Management** - Comprehensive user administration
+
 <!-- - 📱 **PWA Support** - Installable progressive web app -->
+
 - 🌙 **Dark/Light Mode** - Theme switching capability
 - 📋 **Data Tables** - Advanced filtering and sorting
+
 <!-- - 🔔 **Notifications** - Real-time admin alerts -->
+
 - 📈 **Reporting** - Detailed platform reports
 
 ## Tech Stack
@@ -121,15 +126,15 @@ export default defineConfig([
       // other options...
     },
   },
-])
+]);
 ```
 
 You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
 
 ```js
 // eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+import reactDom from 'eslint-plugin-react-dom';
+import reactX from 'eslint-plugin-react-x';
 
 export default defineConfig([
   globalIgnores(['dist']),
@@ -150,5 +155,5 @@ export default defineConfig([
       // other options...
     },
   },
-])
+]);
 ```

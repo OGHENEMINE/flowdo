@@ -1,5 +1,12 @@
-import { useIsMobile } from "@/hooks/use-mobile";
-import React, { type ReactNode } from "react";
+import { buttonVariants } from './ui/button-variants';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogTitle,
+} from './ui/dialog';
 import {
   Drawer,
   DrawerClose,
@@ -8,7 +15,7 @@ import {
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
-} from "./ui/drawer";
+} from './ui/drawer';
 import {
   Sheet,
   SheetClose,
@@ -17,22 +24,15 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "./ui/sheet";
-import { XIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { buttonVariants } from "./ui/button-variants";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogTitle,
-} from "./ui/dialog";
+} from './ui/sheet';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { cn } from '@/lib/utils';
+import { XIcon } from 'lucide-react';
+import React, { type ReactNode } from 'react';
 
 interface Props {
   open: boolean;
-  dir?: "left" | "right" | "center" | "top" | "bottom";
+  dir?: 'left' | 'right' | 'center' | 'top' | 'bottom';
   onOpenChange: (isOpen: boolean) => void;
   className?: string;
   title: ReactNode;
@@ -42,18 +42,18 @@ interface Props {
 }
 
 const modalSurfaceClassName =
-  "bg-sidebar/95 supports-[backdrop-filter]:bg-sidebar/90 rounded-2xl border-none p-1 shadow-none gap-0 backdrop-blur-sm";
+  'bg-sidebar/95 supports-[backdrop-filter]:bg-sidebar/90 rounded-2xl border-none p-1 shadow-none gap-0 backdrop-blur-sm';
 const modalBoundaryClassName =
-  "flex h-full flex-col overflow-hidden rounded-xl border border-slate-200/70 dark:border-neutral-800 bg-card shadow-sm";
+  'flex h-full flex-col overflow-hidden rounded-xl border border-slate-200/70 dark:border-neutral-800 bg-card shadow-sm';
 const closeButtonClassName = buttonVariants({
-  variant: "outline",
-  size: "icon-sm",
-  className: "shadow-none! absolute top-4 right-4",
+  variant: 'outline',
+  size: 'icon-sm',
+  className: 'shadow-none! absolute top-4 right-4',
 });
 
 const Modal = ({
   open,
-  dir = "center",
+  dir = 'center',
   onOpenChange,
   className,
   title,
@@ -64,7 +64,7 @@ const Modal = ({
   const isMobile = useIsMobile();
 
   if (isMobile) {
-    if (dir === "bottom" || dir === "top") {
+    if (dir === 'bottom' || dir === 'top') {
       return (
         <Drawer open={open} onOpenChange={onOpenChange} direction={dir}>
           <DrawerContent className={cn(modalSurfaceClassName, className)}>
@@ -91,7 +91,7 @@ const Modal = ({
           </DrawerContent>
         </Drawer>
       );
-    } else if (dir === "left" || dir === "right") {
+    } else if (dir === 'left' || dir === 'right') {
       return (
         <Sheet open={open} onOpenChange={onOpenChange}>
           <SheetContent
@@ -129,14 +129,14 @@ const Modal = ({
             showCloseButton={false}
             className={cn(modalSurfaceClassName, className)}
           >
-            <div className={cn("grid gap-4 p-4", modalBoundaryClassName)}>
+            <div className={cn('grid gap-4 p-4', modalBoundaryClassName)}>
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1 text-left">
                   <DialogTitle className="text-lg font-semibold">
                     {title}
                   </DialogTitle>
                   {description && (
-                    <DialogDescription className="text-sm text-muted-foreground">
+                    <DialogDescription className="text-muted-foreground text-sm">
                       {description}
                     </DialogDescription>
                   )}
@@ -154,7 +154,7 @@ const Modal = ({
       );
     }
   } else {
-    if (dir === "center") {
+    if (dir === 'center') {
       return (
         <Dialog open={open} onOpenChange={onOpenChange}>
           <DialogContent
@@ -162,14 +162,14 @@ const Modal = ({
             className={cn(modalSurfaceClassName, className)}
           >
             <div
-              className={cn("grid gap-4 p-4 relative", modalBoundaryClassName)}
+              className={cn('relative grid gap-4 p-4', modalBoundaryClassName)}
             >
               <div className="space-y-1 text-center!">
                 <DialogTitle className="text-lg font-semibold">
                   {title}
                 </DialogTitle>
                 {description && (
-                  <DialogDescription className="text-sm text-muted-foreground">
+                  <DialogDescription className="text-muted-foreground text-sm">
                     {description}
                   </DialogDescription>
                 )}

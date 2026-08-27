@@ -1,5 +1,13 @@
-import { Calendar2, Chart, FolderOpen, Icon, Profile2User, Setting, TaskSquare } from "iconsax-reactjs";
-import { LogOut, type LucideIcon } from "lucide-react";
+import {
+  Calendar2,
+  Chart,
+  FolderOpen,
+  Icon,
+  Profile2User,
+  Setting,
+  TaskSquare,
+} from 'iconsax-reactjs';
+import { LogOut, type LucideIcon } from 'lucide-react';
 
 /**
  * A navigable sidebar row. Iconsax specifically, not `Icon | LucideIcon`: the
@@ -22,46 +30,46 @@ export type SidebarActionItem = {
 
 export const sidebarMenuItems: SidebarNavItem[] = [
   {
-    label: "Dashboard",
-    href: "/",
+    label: 'Dashboard',
+    href: '/',
     icon: Chart,
   },
   {
-    label: "Projects",
-    href: "/projects",
+    label: 'Projects',
+    href: '/projects',
     icon: FolderOpen,
   },
   {
-    label: "Tasks",
-    href: "/tasks",
+    label: 'Tasks',
+    href: '/tasks',
     // TaskSquare, not Lucide's FolderKanban this was commented out with:
     // `icon` is Iconsax's `Icon` so the sidebar can swap Linear/Bold to mark the
     // active row, and a Lucide component has no `variant` to swap.
     icon: TaskSquare,
   },
   {
-    label: "Calendar",
-    href: "/calendar",
+    label: 'Calendar',
+    href: '/calendar',
     icon: Calendar2,
   },
   {
-    label: "Team",
-    href: "/team",
+    label: 'Team',
+    href: '/team',
     icon: Profile2User,
   },
 ];
 
 export const sidebarGeneralItems: SidebarNavItem[] = [
   {
-    label: "Settings",    
-    href: "/settings",
+    label: 'Settings',
+    href: '/settings',
     icon: Setting,
   },
 ];
 
 export const sidebarFooterItems: SidebarActionItem[] = [
   {
-    label: "Log Out",
+    label: 'Log Out',
     href: null,
     icon: LogOut,
   },

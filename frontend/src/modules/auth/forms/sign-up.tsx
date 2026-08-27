@@ -1,32 +1,32 @@
-import FormCheckbox from "@/components/form/form-checkbox";
-import FormInput from "@/components/form/form-input";
-import { Button } from "@/components/ui/button";
-import { FieldGroup } from "@/components/ui/field";
-import { SignUpSchema, type SignUpSchemaType } from "@/schema/auth/sign-up";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import FormCheckbox from '@/components/form/form-checkbox';
+import FormInput from '@/components/form/form-input';
+import { Button } from '@/components/ui/button';
+import { FieldGroup } from '@/components/ui/field';
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
-} from "@/components/ui/hover-card";
-import { CheckCircle2Icon, XCircleIcon } from "lucide-react";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Link } from "react-router";
-import { useState } from "react";
+} from '@/components/ui/hover-card';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { SignUpSchema, type SignUpSchemaType } from '@/schema/auth/sign-up';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { CheckCircle2Icon, XCircleIcon } from 'lucide-react';
+import { useState } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { Link } from 'react-router';
 
 const passwordRules = [
-  { label: "Minimum 8 characters", test: (v: string) => v.length >= 8 },
+  { label: 'Minimum 8 characters', test: (v: string) => v.length >= 8 },
   {
-    label: "At least one uppercase letter",
+    label: 'At least one uppercase letter',
     test: (v: string) => /[A-Z]/.test(v),
   },
   {
-    label: "At least one lowercase letter",
+    label: 'At least one lowercase letter',
     test: (v: string) => /[a-z]/.test(v),
   },
-  { label: "At least one number", test: (v: string) => /[0-9]/.test(v) },
-  { label: "At least one symbol", test: (v: string) => /[^A-Za-z0-9]/.test(v) },
+  { label: 'At least one number', test: (v: string) => /[0-9]/.test(v) },
+  { label: 'At least one symbol', test: (v: string) => /[^A-Za-z0-9]/.test(v) },
 ];
 
 const SignUpForm = () => {
@@ -36,18 +36,18 @@ const SignUpForm = () => {
     formState: { errors, isValid },
     control,
   } = useForm<SignUpSchemaType>({
-    mode: "onChange",
+    mode: 'onChange',
     defaultValues: {
-      firstname: "",
-      lastname: "",
-      email: "",
-      password: "",
-      confirmPassword: "",
+      firstname: '',
+      lastname: '',
+      email: '',
+      password: '',
+      confirmPassword: '',
     },
     resolver: zodResolver(SignUpSchema),
   });
 
-  const password = useWatch({ control, name: "password" });
+  const password = useWatch({ control, name: 'password' });
 
   const SignUpSubmit = async (data: SignUpSchemaType) => {
     console.log(data);
@@ -133,24 +133,24 @@ const SignUpForm = () => {
               <HoverCardContent
                 side="right"
                 align="start"
-                className="ml-5 mt-3 w-64 text-sm space-y-2 relative before:absolute before:w-3 before:h-3 before:top-3.5 before:-left-[7px] before:rotate-45 before:bg-popover before:border-b before:border-l before:border-border"
+                className="before:bg-popover before:border-border relative mt-3 ml-5 w-64 space-y-2 text-sm before:absolute before:top-3.5 before:-left-[7px] before:h-3 before:w-3 before:rotate-45 before:border-b before:border-l"
               >
-                <p className="font-semibold text-xs text-muted-foreground uppercase tracking-wide">
+                <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
                   Password rules
                 </p>
                 <ul className="space-y-1.5">
                   {passwordRules.map((rule) => {
-                    const passed = rule.test(password || "");
+                    const passed = rule.test(password || '');
                     return (
                       <li key={rule.label} className="flex items-center gap-2">
                         {passed ? (
-                          <CheckCircle2Icon className="size-4 text-green-500 shrink-0" />
+                          <CheckCircle2Icon className="size-4 shrink-0 text-green-500" />
                         ) : (
-                          <XCircleIcon className="size-4 text-muted-foreground shrink-0" />
+                          <XCircleIcon className="text-muted-foreground size-4 shrink-0" />
                         )}
                         <span
                           className={
-                            passed ? "text-green-500" : "text-muted-foreground"
+                            passed ? 'text-green-500' : 'text-muted-foreground'
                           }
                         >
                           {rule.label}
@@ -199,11 +199,11 @@ const SignUpForm = () => {
           <Button
             size="lg"
             disabled={!isValid || !terms}
-            className="w-full bg-primary text-white my-5 flex items-center"
+            className="bg-primary my-5 flex w-full items-center text-white"
           >
             Sign Up
           </Button>
-          <p className="flex items-center justify-center text-sm text-muted-foreground gap-1">
+          <p className="text-muted-foreground flex items-center justify-center gap-1 text-sm">
             <span>Already have an account?</span>
             <Link className="text-primary underline" to="/auth/sign-in">
               <span className="">Sign In</span>

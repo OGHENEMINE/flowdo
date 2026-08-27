@@ -1,8 +1,8 @@
-import type { TaskPriority, TaskStatus } from "@/services/task/task.type";
-import z from "zod";
 // One list, shared with the create form, so the two dialogs cannot offer
 // different priorities.
-import { TASK_PRIORITIES } from "./create";
+import { TASK_PRIORITIES } from './create';
+import type { TaskPriority, TaskStatus } from '@/services/task/task.type';
+import z from 'zod';
 
 /**
  * The statuses a task can be moved between, mirroring the backend's TaskStatus
@@ -10,10 +10,10 @@ import { TASK_PRIORITIES } from "./create";
  * about is a compile error here rather than a 400 at runtime.
  */
 export const TASK_STATUSES = [
-  "to_do",
-  "in_progress",
-  "on_hold",
-  "done",
+  'to_do',
+  'in_progress',
+  'on_hold',
+  'done',
 ] as const satisfies readonly TaskStatus[];
 
 /**
@@ -37,16 +37,16 @@ export const updateTaskSchema = z.object({
   title: z
     .string()
     .trim()
-    .min(1, "Title is required")
-    .max(200, "Title must be at most 200 characters"),
+    .min(1, 'Title is required')
+    .max(200, 'Title must be at most 200 characters'),
   // A string, never null, because that is what a textarea can hold. The
   // backend's `null` — which means "clear it", as distinct from an absent key
   // meaning "leave alone" — is produced when the diff is built, not here.
   description: z
     .string()
     .trim()
-    .max(2000, "Description must be at most 2000 characters"),
-  status: z.enum(TASK_STATUSES, { error: "Invalid status" }),
+    .max(2000, 'Description must be at most 2000 characters'),
+  status: z.enum(TASK_STATUSES, { error: 'Invalid status' }),
   /**
    * Nullable, unlike status: Prisma's `priority` is optional, so "none" is a
    * real value a task can hold and one the menu can return to. The backend
@@ -54,7 +54,7 @@ export const updateTaskSchema = z.object({
    */
   priority: z
     .enum(TASK_PRIORITIES satisfies readonly TaskPriority[], {
-      error: "Invalid priority",
+      error: 'Invalid priority',
     })
     .nullable(),
 });

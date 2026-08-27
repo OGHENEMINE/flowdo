@@ -1,4 +1,4 @@
-import type { TaskStatus } from "@/services/task/task.type";
+import type { TaskStatus } from '@/services/task/task.type';
 
 /**
  * The board's columns, in the order they read left to right.
@@ -8,10 +8,10 @@ import type { TaskStatus } from "@/services/task/task.type";
  * local set ("todo"), which no request could ever have matched.
  */
 export const columns: { id: TaskStatus; title: string }[] = [
-  { id: "to_do", title: "To Do" },
-  { id: "in_progress", title: "In Progress" },
-  { id: "on_hold", title: "On Hold" },
-  { id: "done", title: "Done" },
+  { id: 'to_do', title: 'To Do' },
+  { id: 'in_progress', title: 'In Progress' },
+  { id: 'on_hold', title: 'On Hold' },
+  { id: 'done', title: 'Done' },
 ];
 
 /**

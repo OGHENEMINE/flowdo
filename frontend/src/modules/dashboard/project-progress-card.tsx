@@ -1,28 +1,28 @@
 import {
-  Label,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  RadialBar,
-  RadialBarChart,
-} from "recharts";
-import { ReusableCard } from "@/components/reusable-card";
+  buildProjectProgress,
+  type ProgressSegmentId,
+} from './project-progress.data';
+import { ReusableCard } from '@/components/reusable-card';
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from "@/components/ui/chart";
-import { cn } from "@/lib/utils";
-import { useElementSize } from "@/hooks/use-element-size";
-import { useMemo } from "react";
+} from '@/components/ui/chart';
+import { useElementSize } from '@/hooks/use-element-size';
+import { cn } from '@/lib/utils';
+import { useMemo } from 'react';
 import {
-  buildProjectProgress,
-  type ProgressSegmentId,
-} from "./project-progress.data";
+  Label,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  RadialBar,
+  RadialBarChart,
+} from 'recharts';
 
 const chartConfig = {
-  completed: { label: "Completed", color: "var(--primary)" },
-  ongoing: { label: "Ongoing", color: "var(--hatch-color)" },
+  completed: { label: 'Completed', color: 'var(--primary)' },
+  ongoing: { label: 'Ongoing', color: 'var(--hatch-color)' },
 } satisfies ChartConfig;
 
 /**
@@ -34,7 +34,7 @@ const chartConfig = {
  * the radius that turns a flat arc end into a semicircle, so the caps stay fully
  * round at any size — the same shape as the capsule bars on the analytics card.
  */
-const CAP_RADIUS = "50%";
+const CAP_RADIUS = '50%';
 
 /**
  * The gauge's drawn box, in units of its own radius.
@@ -68,11 +68,11 @@ const gaugeGeometry = (width: number, height: number) => {
   const outer = Math.max(
     0,
     Math.min(width / ARC_WIDTH_IN_RADII, height / ARC_HEIGHT_IN_RADII) -
-      EDGE_PAD,
+      EDGE_PAD
   );
   const thickness = Math.min(
     MAX_THICKNESS,
-    Math.max(MIN_THICKNESS, outer * THICKNESS_RATIO),
+    Math.max(MIN_THICKNESS, outer * THICKNESS_RATIO)
   );
 
   return {
@@ -95,7 +95,7 @@ const gaugeGeometry = (width: number, height: number) => {
  * renderers cannot drift on the thing that matters.
  */
 const HATCH_TILE = 5;
-const HATCH_PATTERN_ID = "project-progress-hatch";
+const HATCH_PATTERN_ID = 'project-progress-hatch';
 
 const ProjectProgressCard = () => {
   const progress = useMemo(() => buildProjectProgress(), []);
@@ -107,10 +107,10 @@ const ProjectProgressCard = () => {
   const chartData = useMemo(
     () => [
       Object.fromEntries(
-        progress.segments.map((segment) => [segment.id, segment.value]),
+        progress.segments.map((segment) => [segment.id, segment.value])
       ) as Record<ProgressSegmentId, number>,
     ],
-    [progress],
+    [progress]
   );
 
   return (
@@ -128,7 +128,7 @@ const ProjectProgressCard = () => {
       <ChartContainer
         ref={chartRef}
         config={chartConfig}
-        className="-mx-4 aspect-auto h-full min-h-64 md:min-h-0 w-[calc(100%+2rem)] flex-1"
+        className="-mx-4 aspect-auto h-full min-h-64 w-[calc(100%+2rem)] flex-1 md:min-h-0"
       >
         <RadialBarChart
           data={chartData}
@@ -154,8 +154,8 @@ const ProjectProgressCard = () => {
                 x2="0"
                 y2={HATCH_TILE}
                 style={{
-                  stroke: "var(--hatch-color)",
-                  strokeWidth: "var(--hatch-line)",
+                  stroke: 'var(--hatch-color)',
+                  strokeWidth: 'var(--hatch-line)',
                 }}
               />
             </pattern>
@@ -182,7 +182,7 @@ const ProjectProgressCard = () => {
           >
             <Label
               content={({ viewBox }) => {
-                if (viewBox && "cx" in viewBox && "cy" in viewBox) {
+                if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
                   return (
                     <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle">
                       <tspan
@@ -229,17 +229,17 @@ const ProjectProgressCard = () => {
         {progress.segments.map((segment) => (
           <li
             key={segment.id}
-            className="flex items-center gap-1.5 text-xs text-muted-foreground"
+            className="text-muted-foreground flex items-center gap-1.5 text-xs"
           >
             <span
               aria-hidden
               className={cn(
-                "size-3 shrink-0 rounded-full",
-                segment.id === "ongoing" &&
-                  "bg-hatch ring-1 ring-inset ring-border",
+                'size-3 shrink-0 rounded-full',
+                segment.id === 'ongoing' &&
+                  'bg-hatch ring-border ring-1 ring-inset'
               )}
               style={
-                segment.id === "ongoing"
+                segment.id === 'ongoing'
                   ? undefined
                   : { backgroundColor: chartConfig[segment.id].color }
               }

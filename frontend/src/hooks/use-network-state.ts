@@ -9,7 +9,7 @@ interface NetworkStateOptions {
   offlineThreshold?: number;
 }
 
-export function useNetworkState({ 
+export function useNetworkState({
   probeUrl = '/favicon.ico',
   pollInterval = 15000,
   fetchTimeout = 5000,
@@ -49,7 +49,9 @@ export function useNetworkState({
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') return;
       failures.current += 1;
-      setState(failures.current > offlineThreshold ? 'offline' : 'reconnecting');
+      setState(
+        failures.current > offlineThreshold ? 'offline' : 'reconnecting'
+      );
     } finally {
       clearTimeout(timeout);
       isChecking.current = false;
@@ -70,6 +72,13 @@ export function useNetworkState({
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
+    // The rule flags any effect-body call that can transitively reach setState;
+    // it does not model await boundaries. Every setState in checkConnection
+    // runs after `await fetch(...)`, so nothing is set synchronously and the
+    // cascading render the rule warns about cannot happen here. The directive
+    // must sit immediately above the call - a comment in between would consume
+    // it, since disable-next-line applies to the literal next line.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     checkConnection();
 
     const interval = setInterval(() => {

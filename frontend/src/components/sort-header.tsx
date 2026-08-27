@@ -2,18 +2,18 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
-import type { Column } from "@tanstack/react-table";
-import { ArrowDown, ArrowSwapVertical, ArrowUp } from "iconsax-reactjs";
-import { createContext, use, type ReactNode } from "react";
+} from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
+import type { Column } from '@tanstack/react-table';
+import { ArrowDown, ArrowSwapVertical, ArrowUp } from 'iconsax-reactjs';
+import { createContext, use, type ReactNode } from 'react';
 
 /**
  * The three states a sortable column moves through, in click order. "none" is
  * TanStack's `false` — no sort of ours on this column, so the rows sit in
  * whatever order the API sent them.
  */
-type SortState = "none" | "asc" | "desc";
+type SortState = 'none' | 'asc' | 'desc';
 
 const SORT_ICON = {
   none: ArrowSwapVertical,
@@ -22,15 +22,15 @@ const SORT_ICON = {
 } as const;
 
 const SORT_TOOLTIP = {
-  none: "Sortable",
-  asc: "In ascending order",
-  desc: "In descending order",
+  none: 'Sortable',
+  asc: 'In ascending order',
+  desc: 'In descending order',
 } as const;
 
 const SORT_LABEL = {
-  none: "sortable",
-  asc: "sorted ascending",
-  desc: "sorted descending",
+  none: 'sortable',
+  asc: 'sorted ascending',
+  desc: 'sorted descending',
 } as const;
 
 const PlainHeaderContext = createContext(false);
@@ -77,12 +77,12 @@ export function SortHeader<TData, TValue>({
   }
 
   const sorted = column.getIsSorted();
-  const state: SortState = sorted === false ? "none" : sorted;
+  const state: SortState = sorted === false ? 'none' : sorted;
   const Icon = SORT_ICON[state];
 
   const toggle = () => {
-    if (state === "none") column.toggleSorting(false);
-    else if (state === "asc") column.toggleSorting(true);
+    if (state === 'none') column.toggleSorting(false);
+    else if (state === 'asc') column.toggleSorting(true);
     else column.clearSorting();
   };
 
@@ -96,10 +96,10 @@ export function SortHeader<TData, TValue>({
           onClick={toggle}
           aria-label={`${title}, ${SORT_LABEL[state]}`}
           className={cn(
-            "flex cursor-pointer items-center gap-2 rounded-sm transition-colors",
-            "hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
-            state !== "none" && "text-foreground",
-            className,
+            'flex cursor-pointer items-center gap-2 rounded-sm transition-colors',
+            'hover:text-foreground focus-visible:ring-primary/30 focus-visible:ring-2 focus-visible:outline-none',
+            state !== 'none' && 'text-foreground',
+            className
           )}
         >
           {title}

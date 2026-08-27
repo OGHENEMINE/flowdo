@@ -1,21 +1,18 @@
-import type {
-  DashboardWidgetId,
-  Preferences,
-} from "@/types/preference.type";
-import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
+import type { DashboardWidgetId, Preferences } from '@/types/preference.type';
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
 
 // =======================
 // 📦 CONSTANTS & DEFAULTS
 // =======================
 
 const DEFAULT_PREFERENCES: Preferences = {
-  landingPage: "dashboard",
-  theme: "system",
-  accentColor: "default",
-  customAccentColor: "#3b82f6",
-  timeFormat: "12h",
-  dateFormat: "mdy",
+  landingPage: 'dashboard',
+  theme: 'system',
+  accentColor: 'default',
+  customAccentColor: '#3b82f6',
+  timeFormat: '12h',
+  dateFormat: 'mdy',
   widgets: {
     analytics: true,
     projectAnalytics: true,
@@ -86,7 +83,7 @@ export const usePreferenceStore = create<PreferenceStore>()(
       },
     }),
     {
-      name: "flowdo-preferences-v1",
+      name: 'flowdo-preferences-v1',
       storage: createJSONStorage(() => localStorage),
       // The default merge is shallow, which means a persisted `widgets` object
       // replaces the defaults wholesale rather than filling in around them.

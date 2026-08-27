@@ -1,14 +1,13 @@
-import type { ComponentProps, ReactNode } from "react";
-import { type FieldError as RHFError } from "react-hook-form";
-
-import { Checkbox } from "../ui/checkbox";
+import { Checkbox } from '../ui/checkbox';
 import {
   Field,
   FieldContent,
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "../ui/field";
+} from '../ui/field';
+import type { ComponentProps, ReactNode } from 'react';
+import { type FieldError as RHFError } from 'react-hook-form';
 
 const FormCheckbox = ({
   label,
@@ -29,7 +28,7 @@ const FormCheckbox = ({
   const isInvalid = !!error;
 
   return (
-    <Field orientation="horizontal" className="gap-2 w-full">
+    <Field orientation="horizontal" className="w-full gap-2">
       <Checkbox id={id} {...rest} />
       <FieldContent className="gap-0 leading-none">
         <FieldLabel htmlFor={id} className={`cursor-pointer ${labelClassName}`}>

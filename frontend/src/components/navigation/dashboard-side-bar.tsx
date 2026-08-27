@@ -1,9 +1,4 @@
-import {
-  sidebarFooterItems,
-  sidebarGeneralItems,
-  sidebarMenuItems,
-} from "@/modules/navigation/data";
-import { useLayoutEffect, useRef, useState } from "react";
+import { Button } from '../ui/button';
 import {
   Sidebar,
   SidebarContent,
@@ -16,14 +11,19 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "../ui/sidebar";
-import { Link, useLocation, useNavigate } from "react-router";
-import { Button } from "../ui/button";
-import { cn } from "@/lib/utils";
-import { useLogout } from "@/services/auth/auth.query";
-import { toast } from "sonner";
-import { toastError } from "@/utils/toast-error";
-import { useAuthStore } from "@/stores/auth.store";
+} from '../ui/sidebar';
+import { cn } from '@/lib/utils';
+import {
+  sidebarFooterItems,
+  sidebarGeneralItems,
+  sidebarMenuItems,
+} from '@/modules/navigation/data';
+import { useLogout } from '@/services/auth/auth.query';
+import { useAuthStore } from '@/stores/auth.store';
+import { toastError } from '@/utils/toast-error';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { toast } from 'sonner';
 
 const SideBar = () => {
   const location = useLocation();
@@ -33,8 +33,8 @@ const SideBar = () => {
   const { mutate: logout, isPending: isLoggingOut } = useLogout({
     onSettled: () => {
       clearAuth();
-      toast.success("Logged out");
-      navigate("/auth/sign-in");
+      toast.success('Logged out');
+      navigate('/auth/sign-in');
     },
     onError: (error) => {
       toastError(error);
@@ -48,8 +48,8 @@ const SideBar = () => {
 
   const isActivePath = (href: string | null) => {
     if (!href) return false;
-    if (href === "/") {
-      return location.pathname === "/";
+    if (href === '/') {
+      return location.pathname === '/';
     }
     return location.pathname.startsWith(href);
   };
@@ -60,7 +60,7 @@ const SideBar = () => {
 
     const updateIndicator = () => {
       const activeEl = container.querySelector<HTMLElement>(
-        '[data-slot="sidebar-menu-button"][data-active="true"]',
+        '[data-slot="sidebar-menu-button"][data-active="true"]'
       );
 
       if (!activeEl) {
@@ -85,11 +85,11 @@ const SideBar = () => {
 
     const ro = new ResizeObserver(() => updateIndicator());
     ro.observe(container);
-    window.addEventListener("resize", updateIndicator);
+    window.addEventListener('resize', updateIndicator);
 
     return () => {
       ro.disconnect();
-      window.removeEventListener("resize", updateIndicator);
+      window.removeEventListener('resize', updateIndicator);
     };
   }, [location.pathname, open, isMobile]);
 
@@ -99,19 +99,19 @@ const SideBar = () => {
 
   return (
     <Sidebar variant="inset" collapsible="icon" className="">
-      <div className="flex h-full flex-col shadow-md overflow-hidden">
-        <SidebarHeader className="text-center px-4 py-3">
+      <div className="flex h-full flex-col overflow-hidden shadow-md">
+        <SidebarHeader className="px-4 py-3 text-center">
           {open ? (
             <div className="text-lg font-bold tracking-tight">FLOWDO</div>
           ) : (
-            <div className="font-bold text-lg">F</div>
+            <div className="text-lg font-bold">F</div>
           )}
         </SidebarHeader>
         <SidebarContent>
           <div ref={indicatorContainerRef} className="relative">
             {indicatorRect && (
               <span
-                className="absolute left-0 w-1.25 rounded-r bg-primary transition-all duration-300"
+                className="bg-primary absolute left-0 w-1.25 rounded-r transition-all duration-300"
                 style={{
                   top: indicatorRect.top,
                   height: indicatorRect.height,
@@ -133,13 +133,13 @@ const SideBar = () => {
                           isActive={active}
                           tooltip={item.label}
                           className={cn(
-                            active && "bg-transparent! text-primary! ",
+                            active && 'text-primary! bg-transparent!'
                           )}
                         >
                           <Link
-                            to={item.href ?? ""}
+                            to={item.href ?? ''}
                             className={`flex items-center gap-2 capitalize ${
-                              !active && "text-muted-foreground/80"
+                              !active && 'text-muted-foreground/80'
                             }`}
                           >
                             {/* The weight carries the state, not a thicker
@@ -150,7 +150,7 @@ const SideBar = () => {
                                 variant's own stroke/fill at the same time. */}
                             <Icon
                               className="shrink-0"
-                              variant={active ? "Bold" : "Linear"}
+                              variant={active ? 'Bold' : 'Linear'}
                             />
                             <span>{item.label}</span>
                           </Link>
@@ -175,18 +175,18 @@ const SideBar = () => {
                           isActive={active}
                           tooltip={item.label}
                           className={cn(
-                            active && "bg-transparent! text-primary! ",
+                            active && 'text-primary! bg-transparent!'
                           )}
                         >
                           <Link
-                            to={item.href ?? ""}
+                            to={item.href ?? ''}
                             className={`flex items-center gap-2 capitalize ${
-                              active ? "" : "text-muted-foreground"
+                              active ? '' : 'text-muted-foreground'
                             }`}
                           >
                             <Icon
                               className="shrink-0"
-                              variant={active ? "Bold" : "Linear"}
+                              variant={active ? 'Bold' : 'Linear'}
                             />
                             <span>{item.label}</span>
                           </Link>
@@ -215,20 +215,20 @@ const SideBar = () => {
                       variant="ghost"
                       onClick={handleLogOut}
                       disabled={isLoggingOut}
-                      className="bg-primary hover:bg-primary hover:text-muted cursor-pointer text-white flex w-full items-center gap-2 py-5"
+                      className="bg-primary hover:bg-primary hover:text-muted flex w-full cursor-pointer items-center gap-2 py-5 text-white"
                     >
                       <Icon
                         className="shrink-0"
                         strokeWidth={active ? 2.4 : 1.8}
-                        fill={active ? "currentColor" : "none"}
+                        fill={active ? 'currentColor' : 'none'}
                       />
                       <span
-                        className={cn("flex-1 justify-start capitalize", {
-                          "text-muted-foreground": active,
+                        className={cn('flex-1 justify-start capitalize', {
+                          'text-muted-foreground': active,
                           hidden: !open,
                         })}
                       >
-                        {isLoggingOut ? "Logging out..." : item.label}
+                        {isLoggingOut ? 'Logging out...' : item.label}
                       </span>
                     </Button>
                   </SidebarMenuButton>

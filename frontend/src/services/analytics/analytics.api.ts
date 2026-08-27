@@ -1,17 +1,17 @@
-import api from "@/lib/axios";
-import { ANALYTICS_ENDPOINT } from "./analytics.endpoint";
+import { ANALYTICS_ENDPOINT } from './analytics.endpoint';
 import type {
   FetchTasksCompletedParams,
   FetchTasksCompletedResponse,
-} from "./analytics.type";
+} from './analytics.type';
+import api from '@/lib/axios';
 
 export const fetchTasksCompleted = async (
   workspaceId: string,
-  params: FetchTasksCompletedParams,
+  params: FetchTasksCompletedParams
 ): Promise<FetchTasksCompletedResponse> => {
   const res = await api.get(
     ANALYTICS_ENDPOINT.FETCH_TASKS_COMPLETED.ROUTE(workspaceId),
-    { params },
+    { params }
   );
   return res.data.data;
 };

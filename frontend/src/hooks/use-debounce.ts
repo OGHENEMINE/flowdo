@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
  * const [searchValue, setSearchValue] = useState<string>('');
  *
  * const debouncedSearchValue = useDebounce(searchValue, 300);
- * 
+ *
  * // debouncedSearchValue will only update after 300ms of no input
  *
  * @returns {any} debouncedValue:T

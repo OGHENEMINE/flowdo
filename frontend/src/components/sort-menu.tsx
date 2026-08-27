@@ -178,9 +178,7 @@ export function SortMenu({
                 <span
                   aria-hidden="true"
                   data-slot="sort-menu-order-box"
-                  data-state={
-                    applied?.desc === desc ? 'checked' : 'unchecked'
-                  }
+                  data-state={applied?.desc === desc ? 'checked' : 'unchecked'}
                   className="border-input data-[state=checked]:border-primary data-[state=checked]:bg-primary grid size-4 shrink-0 place-content-center rounded-[4px] border shadow-xs transition-colors"
                 >
                   {applied?.desc === desc && (

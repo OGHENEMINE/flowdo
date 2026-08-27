@@ -1,14 +1,13 @@
-import SignUpForm from "@/modules/auth/forms/sign-up";
+import SignUpForm from '@/modules/auth/forms/sign-up';
 
 const SignUp = () => {
-
   return (
-    <div className="max-w-xl w-full">
-      <div className="text-center text-sm mb-5">
+    <div className="w-full max-w-xl">
+      <div className="mb-5 text-center text-sm">
         <h1 className="text-lg font-bold">Sign Up</h1>
         <p>Create a new account to continue.</p>
       </div>
-     <SignUpForm/>
+      <SignUpForm />
     </div>
   );
 };

@@ -1,9 +1,9 @@
-import { Button } from '@/components/ui/button';
-import { Check, CheckCircle2, X } from 'lucide-react';
-import { useState } from 'react';
 import FormInput from '@/components/form/form-input';
 import LoadingButton from '@/components/loading-button';
+import { Button } from '@/components/ui/button';
 import { Trash } from 'iconsax-reactjs';
+import { Check, CheckCircle2, X } from 'lucide-react';
+import { useState } from 'react';
 
 const Password = () => {
   const [currentPassword, setCurrentPassword] = useState('');
@@ -103,22 +103,22 @@ const Password = () => {
       <div className="border-t-muted flex items-center gap-2 border-t pt-3">
         <Button
           variant="outline"
-          className="cursor-pointer gap-2 flex"
+          className="flex cursor-pointer gap-2"
           onClick={handlePasswordReset}
         >
-          <Trash aria-hidden="true" size={24} className='-mt-1' />
+          <Trash aria-hidden="true" size={24} className="-mt-1" />
           Discard changes
         </Button>
         <LoadingButton
           onClick={handlePasswordUpdate}
-          className="text-white gap-2 flex"
+          className="flex gap-2 text-white"
           disabled={
             !currentPassword ||
             !passwordsMatch ||
             passwordStrength.strength < 50
           }
         >
-          <CheckCircle2 size={24} className='-mt-1' />
+          <CheckCircle2 size={24} className="-mt-1" />
           Update Password
         </LoadingButton>
       </div>

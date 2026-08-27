@@ -1,4 +1,4 @@
-import type { Task } from "@/services/task/task.type";
+import type { Task } from '@/services/task/task.type';
 
 /**
  * The gap left above the first card and below the last one. Large enough that
@@ -40,7 +40,7 @@ export const POSITION_STEP = 1000;
 export const resolveDropIndex = (
   column: Task[],
   activeId: string,
-  overId: string,
+  overId: string
 ): number => {
   const destination = column.filter((task) => task.id !== activeId);
   const overIndex = destination.findIndex((task) => task.id === overId);

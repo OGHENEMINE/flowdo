@@ -1,27 +1,28 @@
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Smartphone, Monitor, MapPin, Clock, ChromeIcon } from "lucide-react";
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Smartphone, Monitor, MapPin, Clock, ChromeIcon } from 'lucide-react';
+
 const Sessions = () => {
   const activeSessions = [
     {
-      device: "Chrome on Windows",
-      location: "Lagos, Nigeria",
+      device: 'Chrome on Windows',
+      location: 'Lagos, Nigeria',
       current: true,
-      lastActive: "Active now",
+      lastActive: 'Active now',
       icon: ChromeIcon,
     },
     {
-      device: "Safari on iPhone",
-      location: "Abuja, Nigeria",
+      device: 'Safari on iPhone',
+      location: 'Abuja, Nigeria',
       current: false,
-      lastActive: "2 hours ago",
+      lastActive: '2 hours ago',
       icon: Smartphone,
     },
     {
-      device: "Firefox on Mac",
-      location: "Port Harcourt, Nigeria",
+      device: 'Firefox on Mac',
+      location: 'Port Harcourt, Nigeria',
       current: false,
-      lastActive: "2 days ago",
+      lastActive: '2 days ago',
       icon: Monitor,
     },
   ];
@@ -32,27 +33,27 @@ const Sessions = () => {
         {activeSessions.map((session, index) => (
           <div
             key={index}
-            className="flex items-center justify-between rounded-lg border border-slate-200/70 bg-card p-4 transition-colors hover:bg-muted/50 dark:border-neutral-800"
+            className="bg-card hover:bg-muted/50 flex items-center justify-between rounded-lg border border-slate-200/70 p-4 transition-colors dark:border-neutral-800"
           >
             <div className="flex items-start gap-3">
-              <div className="p-2 rounded-md bg-muted">
-                <session.icon className="w-4 h-4 text-muted-foreground" />
+              <div className="bg-muted rounded-md p-2">
+                <session.icon className="text-muted-foreground h-4 w-4" />
               </div>
               <div className="space-y-1">
                 <p className="text-sm font-medium">{session.device}</p>
-                <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                <div className="text-muted-foreground flex items-center gap-3 text-xs">
                   <span className="flex items-center gap-1">
-                    <MapPin className="w-3 h-3" />
+                    <MapPin className="h-3 w-3" />
                     {session.location}
                   </span>
                   {session.current ? (
-                    <Badge className="-ml-3 text-green-700 dark:bg-green-700/15 bg-transparent text-xs h-5 flex items-center gap-1.5">
-                      <span className="inline-block size-1 rounded-full bg-green-700" />{" "}
+                    <Badge className="-ml-3 flex h-5 items-center gap-1.5 bg-transparent text-xs text-green-700 dark:bg-green-700/15">
+                      <span className="inline-block size-1 rounded-full bg-green-700" />{' '}
                       Current
                     </Badge>
                   ) : (
                     <span className="flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
+                      <Clock className="h-3 w-3" />
                       {session.lastActive}
                     </span>
                   )}
@@ -63,7 +64,7 @@ const Sessions = () => {
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-red-500 bg-red-500/20 hover:text-red-500 hover:bg-red-600 dark:hover:bg-red-700! hover:text-white cursor-pointer text-xs!"
+                className="cursor-pointer bg-red-500/20 text-xs! text-red-500 hover:bg-red-600 hover:text-red-500 hover:text-white dark:hover:bg-red-700!"
               >
                 Log out
               </Button>
@@ -74,7 +75,7 @@ const Sessions = () => {
           <Button
             variant="ghost"
             // size="sm"
-            className="text-red-500 bg-red-500/20 hover:text-red-500 hover:bg-red-600 dark:hover:bg-red-700! hover:text-white cursor-pointer text-sm"
+            className="cursor-pointer bg-red-500/20 text-sm text-red-500 hover:bg-red-600 hover:text-red-500 hover:text-white dark:hover:bg-red-700!"
           >
             Log out of all sessions
           </Button>

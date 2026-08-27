@@ -1,5 +1,4 @@
-import api from "@/lib/axios";
-import { TASK_ENDPOINT } from "./task.endpoint";
+import { TASK_ENDPOINT } from './task.endpoint';
 import type {
   CreateTaskPayload,
   CreateTaskResponse,
@@ -7,11 +6,12 @@ import type {
   FetchTasksResponse,
   UpdateTaskPayload,
   UpdateTaskResponse,
-} from "./task.type";
+} from './task.type';
+import api from '@/lib/axios';
 
 export const fetchTasks = async (
   workspaceId: string,
-  params?: FetchTasksParams,
+  params?: FetchTasksParams
 ): Promise<FetchTasksResponse> => {
   const res = await api.get(TASK_ENDPOINT.FETCH_TASKS.ROUTE(workspaceId), {
     params,
@@ -21,11 +21,11 @@ export const fetchTasks = async (
 
 export const createTask = async (
   workspaceId: string,
-  payload: CreateTaskPayload,
+  payload: CreateTaskPayload
 ): Promise<CreateTaskResponse> => {
   const res = await api.post(
     TASK_ENDPOINT.CREATE_TASK.ROUTE(workspaceId),
-    payload,
+    payload
   );
   return res.data.data;
 };
@@ -33,11 +33,11 @@ export const createTask = async (
 export const updateTask = async (
   workspaceId: string,
   taskId: string,
-  payload: UpdateTaskPayload,
+  payload: UpdateTaskPayload
 ): Promise<UpdateTaskResponse> => {
   const res = await api.patch(
     TASK_ENDPOINT.UPDATE_TASK.ROUTE(workspaceId, taskId),
-    payload,
+    payload
   );
   return res.data.data;
 };

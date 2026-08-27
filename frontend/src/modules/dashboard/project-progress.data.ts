@@ -8,7 +8,7 @@
  * pending.
  */
 
-export type ProgressSegmentId = "completed" | "ongoing";
+export type ProgressSegmentId = 'completed' | 'ongoing';
 
 export type ProgressSegment = {
   id: ProgressSegmentId;
@@ -35,8 +35,8 @@ const PLACEHOLDER = {
 
 export const buildProjectProgress = (): ProjectProgress => {
   const segments: ProgressSegment[] = [
-    { id: "completed", label: "Completed", value: PLACEHOLDER.completed },
-    { id: "ongoing", label: "Ongoing", value: PLACEHOLDER.ongoing },
+    { id: 'completed', label: 'Completed', value: PLACEHOLDER.completed },
+    { id: 'ongoing', label: 'Ongoing', value: PLACEHOLDER.ongoing },
   ];
 
   const total = segments.reduce((sum, segment) => sum + segment.value, 0);
@@ -45,6 +45,7 @@ export const buildProjectProgress = (): ProjectProgress => {
     segments,
     total,
     // Guarded so an empty workspace reads as 0% rather than NaN%.
-    percent: total === 0 ? 0 : Math.round((PLACEHOLDER.completed / total) * 100),
+    percent:
+      total === 0 ? 0 : Math.round((PLACEHOLDER.completed / total) * 100),
   };
 };

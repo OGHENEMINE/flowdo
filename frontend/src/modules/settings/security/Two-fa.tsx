@@ -1,6 +1,7 @@
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Shield } from "lucide-react";
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Shield } from 'lucide-react';
+
 const Twofa = () => {
   return (
     <div className="space-y-4">
@@ -8,16 +9,16 @@ const Twofa = () => {
         Coming Soon
       </Badge>
 
-      <div className="rounded-lg border border-slate-200/70 bg-card p-4 dark:border-neutral-800">
+      <div className="bg-card rounded-lg border border-slate-200/70 p-4 dark:border-neutral-800">
         <div className="flex items-start gap-3">
-          <div className="p-2 rounded-md bg-background">
-            <Shield className="w-5 h-5 text-muted-foreground" />
+          <div className="bg-background rounded-md p-2">
+            <Shield className="text-muted-foreground h-5 w-5" />
           </div>
           <div className="flex-1 space-y-2">
             <p className="text-sm font-medium">
               Add an extra layer of security
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-muted-foreground text-xs">
               Two-factor authentication helps protect your account by requiring
               a second verification step when logging in.
             </p>

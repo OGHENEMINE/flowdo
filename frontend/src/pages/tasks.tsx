@@ -90,7 +90,7 @@ const Tasks = () => {
                   onClick={() => setCreateTaskModalOpen(true)}
                   className="flex items-center gap-2 text-white"
                 >
-                  <Plus className="size-4" /> Create a task
+                  <Plus className="size-4" /> New task
                 </Button>
               </div>
             </div>

@@ -1,5 +1,5 @@
-import { DotLottieReact } from "@lottiefiles/dotlottie-react";
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
+import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import {
   ArrowLeft,
   Copy,
@@ -7,9 +7,9 @@ import {
   RotateCcw,
   ChevronDown,
   ChevronUp,
-} from "lucide-react";
-import { useMemo, useState } from "react";
-import { Link, useRouteError } from "react-router";
+} from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Link, useRouteError } from 'react-router';
 
 const ErrorBoundary = () => {
   const error = useRouteError();
@@ -17,7 +17,7 @@ const ErrorBoundary = () => {
   const [detailsExpanded, setDetailsExpanded] = useState(false);
 
   const detailsText = useMemo(() => {
-    const url = typeof window !== "undefined" ? window.location.href : "";
+    const url = typeof window !== 'undefined' ? window.location.href : '';
     const time = new Date().toISOString();
 
     if (error instanceof Response) {
@@ -26,11 +26,11 @@ const ErrorBoundary = () => {
         `URL: ${url}`,
         `Type: Response`,
         `Status: ${error.status}`,
-        `StatusText: ${error.statusText || ""}`,
-        `ResponseURL: ${error.url || ""}`,
+        `StatusText: ${error.statusText || ''}`,
+        `ResponseURL: ${error.url || ''}`,
       ]
         .filter(Boolean)
-        .join("\n");
+        .join('\n');
     }
 
     if (error instanceof Error) {
@@ -40,16 +40,16 @@ const ErrorBoundary = () => {
         `Type: Error`,
         `Name: ${error.name}`,
         `Message: ${error.message}`,
-        error.stack ? `\nStack:\n${error.stack}` : "",
+        error.stack ? `\nStack:\n${error.stack}` : '',
       ]
         .filter(Boolean)
-        .join("\n");
+        .join('\n');
     }
 
-    if (typeof error === "string") {
+    if (typeof error === 'string') {
       return [`Timestamp: ${time}`, `URL: ${url}`, `Type: String`, error]
         .filter(Boolean)
-        .join("\n");
+        .join('\n');
     }
 
     try {
@@ -60,7 +60,7 @@ const ErrorBoundary = () => {
         JSON.stringify(error, null, 2),
       ]
         .filter(Boolean)
-        .join("\n");
+        .join('\n');
     } catch {
       return [
         `Timestamp: ${time}`,
@@ -69,32 +69,32 @@ const ErrorBoundary = () => {
         String(error),
       ]
         .filter(Boolean)
-        .join("\n");
+        .join('\n');
     }
   }, [error]);
 
   const headline = useMemo(() => {
     if (error instanceof Response) {
       return {
-        title: `${error.status} ${error.statusText || "Error"}`.trim(),
+        title: `${error.status} ${error.statusText || 'Error'}`.trim(),
         subtitle:
           error.status >= 500
-            ? "The server responded with an error. Please try again."
+            ? 'The server responded with an error. Please try again.'
             : "We couldn't complete that request. Please try again.",
       };
     }
 
     if (error instanceof Error) {
       return {
-        title: "Something went wrong",
+        title: 'Something went wrong',
         subtitle:
-          error.message || "An unexpected error occurred. Please try again.",
+          error.message || 'An unexpected error occurred. Please try again.',
       };
     }
 
     return {
-      title: "Something went wrong",
-      subtitle: "An unexpected error occurred. Please try again.",
+      title: 'Something went wrong',
+      subtitle: 'An unexpected error occurred. Please try again.',
     };
   }, [error]);
 
@@ -104,14 +104,14 @@ const ErrorBoundary = () => {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
     } catch {
-      const textarea = document.createElement("textarea");
+      const textarea = document.createElement('textarea');
       textarea.value = detailsText;
-      textarea.style.position = "fixed";
-      textarea.style.left = "-9999px";
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
       document.body.appendChild(textarea);
       textarea.focus();
       textarea.select();
-      document.execCommand("copy");
+      document.execCommand('copy');
       document.body.removeChild(textarea);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
@@ -119,33 +119,37 @@ const ErrorBoundary = () => {
   };
 
   return (
-    <div className="max-sm:px-4 min-h-screen w-full flex items-center justify-center bg-background">
-      <div className="w-full max-w-2xl space-y-4 animate-in fade-in slide-in-from-bottom-3 duration-500">
+    <div className="bg-background flex min-h-screen w-full items-center justify-center max-sm:px-4">
+      <div className="animate-in fade-in slide-in-from-bottom-3 w-full max-w-2xl space-y-4 duration-500">
         {/* Animation */}
-        <div className="relative  mx-auto">
+        <div className="relative mx-auto">
           <DotLottieReact
             src="https://lottie.host/7aab407e-b75f-4960-ad28-a852becbc6dd/NUFQXxqW1f.lottie"
             loop
             autoplay
-            className="w-[350px] h-[300px] mx-auto"
+            className="mx-auto h-[300px] w-[350px]"
           />
         </div>
 
         {/* Error Message */}
-        <div className="text-center space-y-1">
+        <div className="space-y-1 text-center">
           <h1 className="text-xl font-semibold tracking-tight">
             {headline.title}
           </h1>
-          <p className="first-letter:uppercase! text-muted-foreground text-base max-w-md mx-auto">
+          <p className="text-muted-foreground mx-auto max-w-md text-base first-letter:uppercase!">
             {headline.subtitle}
           </p>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <Button asChild size="default" className="text-white cursor-pointer gap-2">
+        <div className="flex flex-col justify-center gap-3 sm:flex-row">
+          <Button
+            asChild
+            size="default"
+            className="cursor-pointer gap-2 text-white"
+          >
             <Link to="/">
-              <Home className="w-4 h-4" />
+              <Home className="h-4 w-4" />
               Go to Dashboard
             </Link>
           </Button>
@@ -155,7 +159,7 @@ const ErrorBoundary = () => {
             onClick={() => window.location.reload()}
             className="cursor-pointer gap-2"
           >
-            <RotateCcw className="w-4 h-4" />
+            <RotateCcw className="h-4 w-4" />
             Reload Page
           </Button>
           <Button
@@ -164,7 +168,7 @@ const ErrorBoundary = () => {
             onClick={() => window.history.back()}
             className="cursor-pointer gap-2"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="h-4 w-4" />
             Go Back
           </Button>
         </div>
@@ -173,35 +177,35 @@ const ErrorBoundary = () => {
         <div className="space-y-3 pt-4">
           <button
             onClick={() => setDetailsExpanded(!detailsExpanded)}
-            className="w-full flex items-center justify-between px-4 py-3 rounded-lg bg-muted/40 hover:bg-muted/60 transition-colors"
+            className="bg-muted/40 hover:bg-muted/60 flex w-full items-center justify-between rounded-lg px-4 py-3 transition-colors"
           >
             <span className="text-sm font-medium">
-              {detailsExpanded ? "Hide" : "Show"} error details
+              {detailsExpanded ? 'Hide' : 'Show'} error details
             </span>
             {detailsExpanded ? (
-              <ChevronUp className="w-4 h-4 text-muted-foreground" />
+              <ChevronUp className="text-muted-foreground h-4 w-4" />
             ) : (
-              <ChevronDown className="w-4 h-4 text-muted-foreground" />
+              <ChevronDown className="text-muted-foreground h-4 w-4" />
             )}
           </button>
 
           {detailsExpanded && (
-            <div className="animate-in slide-in-from-top-2 duration-200 space-y-3">
+            <div className="animate-in slide-in-from-top-2 space-y-3 duration-200">
               <div className="flex items-center justify-between px-1">
-                <p className="text-xs text-muted-foreground">
+                <p className="text-muted-foreground text-xs">
                   Copy this when reporting the issue
                 </p>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={copyDetails}
-                  className="gap-2 h-8 text-xs"
+                  className="h-8 gap-2 text-xs"
                 >
-                  <Copy className="w-3 h-3" />
-                  {copied ? "Copied!" : "Copy"}
+                  <Copy className="h-3 w-3" />
+                  {copied ? 'Copied!' : 'Copy'}
                 </Button>
               </div>
-              <pre className="p-4 rounded-lg bg-muted/30 border border-border/50 overflow-x-auto text-xs font-mono max-h-64 overflow-y-auto">
+              <pre className="bg-muted/30 border-border/50 max-h-64 overflow-x-auto overflow-y-auto rounded-lg border p-4 font-mono text-xs">
                 {detailsText}
               </pre>
             </div>
@@ -209,7 +213,7 @@ const ErrorBoundary = () => {
         </div>
 
         {/* Help Text */}
-        <p className="text-center text-sm text-muted-foreground">
+        <p className="text-muted-foreground text-center text-sm">
           If this keeps happening, try reloading the page or return to the
           dashboard.
         </p>

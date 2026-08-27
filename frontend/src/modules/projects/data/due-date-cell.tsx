@@ -1,5 +1,5 @@
-import { cn } from "@/lib/utils";
-import { useDateFormatter } from "@/utils/format-date";
+import { cn } from '@/lib/utils';
+import { useDateFormatter } from '@/utils/format-date';
 
 /**
  * A nullable due date in the user's chosen date format, shared by the projects
@@ -26,7 +26,7 @@ export const DueDateCell = ({
   const formatDate = useDateFormatter();
 
   return (
-    <p className={cn(!value && "text-muted-foreground", className)}>
+    <p className={cn(!value && 'text-muted-foreground', className)}>
       {formatDate(value)}
     </p>
   );

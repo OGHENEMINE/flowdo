@@ -1,12 +1,12 @@
-import { Outlet } from 'react-router'
-import NuqProvider from '@/components/provider/nuq-provider'
+import NuqProvider from '@/components/provider/nuq-provider';
+import { Outlet } from 'react-router';
 
 const AppLayout = () => {
   return (
     <NuqProvider>
-      <Outlet/>
+      <Outlet />
     </NuqProvider>
-  )
-}
+  );
+};
 
-export default AppLayout
+export default AppLayout;

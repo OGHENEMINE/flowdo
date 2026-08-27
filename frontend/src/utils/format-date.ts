@@ -1,10 +1,10 @@
-import { usePreferenceStore } from "@/stores/preference.store";
+import { usePreferenceStore } from '@/stores/preference.store';
 import type {
   DateFormatPreference,
   TimeFormatPreference,
-} from "@/types/preference.type";
-import { format } from "date-fns";
-import { useCallback } from "react";
+} from '@/types/preference.type';
+import { format } from 'date-fns';
+import { useCallback } from 'react';
 
 /**
  * How much of the timestamp to show. Split out because the same value is read
@@ -13,7 +13,7 @@ import { useCallback } from "react";
  * happened. `time` exists for a value that is only ever a clock time, like the
  * ends of a calendar slot.
  */
-export type DateDisplay = "date" | "time" | "datetime";
+export type DateDisplay = 'date' | 'time' | 'datetime';
 
 type DatePreference = {
   dateFormat: DateFormatPreference;
@@ -48,9 +48,9 @@ export type FormatDateOptions = {
  * ships translations.
  */
 const DATE_PATTERNS: Record<DateFormatPreference, string> = {
-  ymd: "yyyy-MM-dd",
-  dmy: "d MMM yyyy",
-  mdy: "MMM d, yyyy",
+  ymd: 'yyyy-MM-dd',
+  dmy: 'd MMM yyyy',
+  mdy: 'MMM d, yyyy',
 };
 
 /**
@@ -60,8 +60,8 @@ const DATE_PATTERNS: Record<DateFormatPreference, string> = {
  * the dashboard used to show.
  */
 const TIME_PATTERNS: Record<TimeFormatPreference, string> = {
-  "24h": "HH:mm",
-  "12h": "h:mm a",
+  '24h': 'HH:mm',
+  '12h': 'h:mm a',
 };
 
 /**
@@ -81,21 +81,22 @@ const TIME_PATTERNS: Record<TimeFormatPreference, string> = {
  */
 export const formatDate = (
   value: string | number | Date | null | undefined,
-  { display = "date", fallback = "—", preference }: FormatDateOptions = {},
+  { display = 'date', fallback = '—', preference }: FormatDateOptions = {}
 ): string => {
-  if (value === null || value === undefined || value === "") return fallback;
+  if (value === null || value === undefined || value === '') return fallback;
 
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return fallback;
 
-  const { dateFormat, timeFormat } = preference ?? usePreferenceStore.getState();
+  const { dateFormat, timeFormat } =
+    preference ?? usePreferenceStore.getState();
 
-  if (display === "time") return format(date, TIME_PATTERNS[timeFormat]);
+  if (display === 'time') return format(date, TIME_PATTERNS[timeFormat]);
 
-  if (display === "datetime") {
+  if (display === 'datetime') {
     return format(
       date,
-      `${DATE_PATTERNS[dateFormat]} ${TIME_PATTERNS[timeFormat]}`,
+      `${DATE_PATTERNS[dateFormat]} ${TIME_PATTERNS[timeFormat]}`
     );
   }
 
@@ -119,12 +120,12 @@ export const useDateFormatter = () => {
   return useCallback(
     (
       value: string | number | Date | null | undefined,
-      options?: Omit<FormatDateOptions, "preference">,
+      options?: Omit<FormatDateOptions, 'preference'>
     ) =>
       formatDate(value, {
         ...options,
         preference: { dateFormat, timeFormat },
       }),
-    [dateFormat, timeFormat],
+    [dateFormat, timeFormat]
   );
 };

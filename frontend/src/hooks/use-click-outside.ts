@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from 'react';
 
 /**
  * @description
@@ -15,22 +15,27 @@ import { useEffect, useRef } from "react";
  * </div>
  */
 const useClickOutside = (callback: () => void) => {
-    const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
 
+  // An Effect Event always sees the latest `callback` without being a
+  // dependency, so the listener below can subscribe once instead of
+  // re-subscribing on every render.
+  const onClickOutside = useEffectEvent(() => callback());
+
+  useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-        if (ref.current && !ref.current.contains(event.target as Node)) {
-            callback();
-        }
+      if (ref.current && !ref.current.contains(event.target as Node)) {
+        onClickOutside();
+      }
     };
 
-    useEffect(() => {
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-        };
-    }, []);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
-    return ref;
+  return ref;
 };
 
 export default useClickOutside;

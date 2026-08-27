@@ -1,11 +1,11 @@
-import axios, { AxiosError, type AxiosRequestConfig } from "axios";
-import { extractAndStoreAccessToken } from "@/lib/utils";
-import { rememberPostLoginRedirect } from "@/lib/post-login-redirect";
-import { useAuthStore } from "@/stores/auth.store";
-import { AUTH_ENDPOINTS } from "@/services/auth/auth.endpoint";
+import { rememberPostLoginRedirect } from '@/lib/post-login-redirect';
+import { extractAndStoreAccessToken } from '@/lib/utils';
+import { AUTH_ENDPOINTS } from '@/services/auth/auth.endpoint';
+import { useAuthStore } from '@/stores/auth.store';
+import axios, { AxiosError, type AxiosRequestConfig } from 'axios';
 
 // ✅ Extend Axios config to support _retry
-declare module "axios" {
+declare module 'axios' {
   export interface AxiosRequestConfig {
     _retry?: boolean;
   }
@@ -14,14 +14,14 @@ declare module "axios" {
 // Normalize baseURL
 export const baseURL = import.meta.env.VITE_BASE_URL?.replace(
   /\/+$/,
-  "",
+  ''
 ) as string;
 
 // Create Axios instance
 const api = axios.create({
   baseURL,
   headers: {
-    "Content-Type": "application/json",
+    'Content-Type': 'application/json',
   },
   withCredentials: true,
 });
@@ -38,7 +38,7 @@ let refreshSubscribers: {
 // Add to queue
 const subscribeTokenRefresh = (
   resolve: (token: string) => void,
-  reject: (error: unknown) => void,
+  reject: (error: unknown) => void
 ) => {
   refreshSubscribers.push({ resolve, reject });
 };
@@ -69,7 +69,7 @@ api.interceptors.request.use(
 
     return config;
   },
-  (error) => Promise.reject(error),
+  (error) => Promise.reject(error)
 );
 
 // --------------------
@@ -105,7 +105,7 @@ api.interceptors.response.use(
               originalRequest.headers.Authorization = `Bearer ${token}`;
               resolve(api(originalRequest));
             },
-            (err) => reject(err),
+            (err) => reject(err)
           );
         });
       }
@@ -118,13 +118,13 @@ api.interceptors.response.use(
         const response = await axios.post(
           `${baseURL}${AUTH_ENDPOINTS.FETCH_REFRESH_TOKEN.ROUTE}`,
           null,
-          { withCredentials: true },
+          { withCredentials: true }
         );
 
         const newAccessToken = extractAndStoreAccessToken(response) as string;
 
         // Update global defaults
-        api.defaults.headers.common["Authorization"] =
+        api.defaults.headers.common['Authorization'] =
           `Bearer ${newAccessToken}`;
 
         // Resolve queued requests
@@ -138,7 +138,7 @@ api.interceptors.response.use(
         originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
         return api(originalRequest);
       } catch (refreshError) {
-        console.error("Token refresh failed:", refreshError);
+        console.error('Token refresh failed:', refreshError);
 
         // Reject queued requests (IMPORTANT)
         onRefreshFailed(refreshError);
@@ -147,7 +147,7 @@ api.interceptors.response.use(
         // the dashboard guard redirect client-side, which rewrites the URL out
         // from under us before the lines below run.
         const returnTo = `${window.location.pathname}${window.location.search}`;
-        const alreadyOnAuthRoute = window.location.pathname.startsWith("/auth");
+        const alreadyOnAuthRoute = window.location.pathname.startsWith('/auth');
 
         // Call your new store function directly
         useAuthStore.getState().clearAuth();
@@ -158,7 +158,7 @@ api.interceptors.response.use(
         // Redirect to login. Skipped when we're already under /auth — reloading
         // sign-in onto itself achieves nothing and used to leave the page blank.
         if (!alreadyOnAuthRoute) {
-          window.location.replace("/auth/sign-in");
+          window.location.replace('/auth/sign-in');
         }
 
         return Promise.reject(refreshError);
@@ -168,7 +168,7 @@ api.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  },
+  }
 );
 
 export default api;

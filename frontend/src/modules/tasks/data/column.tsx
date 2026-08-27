@@ -1,20 +1,20 @@
-import { ReusableBadge } from "@/components/reusable-badge";
-import { Button } from "@/components/ui/button";
+import { ReusableBadge } from '@/components/reusable-badge';
+import { SortHeader } from '@/components/sort-header';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
-import type { Task } from "@/services/task/task.type";
-import type { ColumnDef } from "@tanstack/react-table";
-import { DueDateCell } from "@/modules/projects/data/due-date-cell";
-import { MoreVertical } from "lucide-react";
-import { Maximize3, Trash } from "iconsax-reactjs";
-import { SortHeader } from "@/components/sort-header";
-import { Link } from "react-router";
+} from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
+import { DueDateCell } from '@/modules/projects/data/due-date-cell';
+import type { Task } from '@/services/task/task.type';
+import type { ColumnDef } from '@tanstack/react-table';
+import { Maximize3, Trash } from 'iconsax-reactjs';
+import { MoreVertical } from 'lucide-react';
+import { Link } from 'react-router';
 
 const formatTimeSpent = (seconds: number) => {
   if (!seconds) return null;
@@ -42,21 +42,21 @@ export const taskColumns = ({
   onViewTask: (task: Task) => void;
 }): ColumnDef<Task>[] => [
   {
-    accessorKey: "title",
+    accessorKey: 'title',
     header: ({ column }) => <SortHeader column={column} title="Task" />,
     cell: ({ row }) => {
       return <p className="first-letter:uppercase">{row.original.title}</p>;
     },
   },
   {
-    accessorKey: "project.name",
+    accessorKey: 'project.name',
     header: ({ column }) => <SortHeader column={column} title="Project" />,
     cell: ({ row }) => {
       const project = row.original.project;
       return project ? (
         <Link
           to={`/projects/${project.id}`}
-          className="truncate hover:underline hover:decoration-dotted hover:font-medium hover:text-primary hover:underline-offset-2 transition-all ease-in-out duration-100"
+          className="hover:text-primary truncate transition-all duration-100 ease-in-out hover:font-medium hover:underline hover:decoration-dotted hover:underline-offset-2"
           aria-label={`Open project ${project.name}`}
         >
           {project.name}
@@ -67,7 +67,7 @@ export const taskColumns = ({
     },
   },
   {
-    accessorKey: "status",
+    accessorKey: 'status',
     header: ({ column }) => <SortHeader column={column} title="Status" />,
     cell: ({ row }) => (
       <ReusableBadge
@@ -77,18 +77,18 @@ export const taskColumns = ({
     ),
   },
   {
-    accessorKey: "priority",
+    accessorKey: 'priority',
     header: ({ column }) => <SortHeader column={column} title="Priority" />,
     cell: ({ row }) => {
       const priority = row.original.priority;
       if (!priority) return <p className="text-muted-foreground">—</p>;
       return (
         <p
-          className={cn("capitalize", {
-            "text-red-700 dark:text-red-300": priority === "urgent",
-            "text-orange-700 dark:text-orange-300": priority === "high",
-            "text-yellow-700 dark:text-yellow-300": priority === "medium",
-            "text-green-700 dark:text-green-300": priority === "low",
+          className={cn('capitalize', {
+            'text-red-700 dark:text-red-300': priority === 'urgent',
+            'text-orange-700 dark:text-orange-300': priority === 'high',
+            'text-yellow-700 dark:text-yellow-300': priority === 'medium',
+            'text-green-700 dark:text-green-300': priority === 'low',
           })}
         >
           {priority}
@@ -97,12 +97,12 @@ export const taskColumns = ({
     },
   },
   {
-    accessorKey: "dueDate",
+    accessorKey: 'dueDate',
     header: ({ column }) => <SortHeader column={column} title="Due date" />,
     cell: ({ row }) => <DueDateCell value={row.original.dueDate} />,
   },
   {
-    accessorKey: "assignee",
+    accessorKey: 'assignee',
     header: ({ column }) => <SortHeader column={column} title="Assignee" />,
     cell: ({ row }) => {
       const assignee = row.original.assignee;
@@ -114,7 +114,7 @@ export const taskColumns = ({
     },
   },
   {
-    accessorKey: "timeSpent",
+    accessorKey: 'timeSpent',
     header: () => <p className="text-center">Time tracker</p>,
     cell: ({ row }) => {
       const timeSpent = formatTimeSpent(row.original.timeSpent);
@@ -126,7 +126,7 @@ export const taskColumns = ({
     },
   },
   {
-    id: "action",
+    id: 'action',
     size: 20,
     cell: ({ row }) => (
       <DropdownMenu>
@@ -137,7 +137,10 @@ export const taskColumns = ({
             className="cursor-pointer"
             aria-label={`Open actions for ${row.original.title}`}
           >
-            <MoreVertical className="text-muted-foreground" aria-hidden="true" />
+            <MoreVertical
+              className="text-muted-foreground"
+              aria-hidden="true"
+            />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">

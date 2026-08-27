@@ -1,10 +1,9 @@
-import { type ComponentProps, type ReactNode, useState } from "react";
-import { type FieldError as RHFError } from "react-hook-form";
-import { EyeClosedIcon, EyeIcon } from "lucide-react";
-
-import { cn } from "@/lib/utils";
-import { Field, FieldError, FieldLabel } from "../ui/field";
-import { Input } from "../ui/input";
+import { Field, FieldError, FieldLabel } from '../ui/field';
+import { Input } from '../ui/input';
+import { cn } from '@/lib/utils';
+import { EyeClosedIcon, EyeIcon } from 'lucide-react';
+import { type ComponentProps, type ReactNode, useState } from 'react';
+import { type FieldError as RHFError } from 'react-hook-form';
 
 const FormInput = ({
   label,
@@ -28,13 +27,13 @@ const FormInput = ({
   const [passwordReveal, setPasswordReveal] = useState(false);
   const isInvalid = !!error;
 
-  if (type === "password") {
+  if (type === 'password') {
     return (
       <Field className="gap-1!" data-invalid={isInvalid}>
         <FieldLabel
           htmlFor={id}
-          className={cn("text-sm font-medium relative w-fit!", {
-            "after:absolute after:content-['*'] after:-top-1 after:-right-2 after:text-red-500":
+          className={cn('relative w-fit! text-sm font-medium', {
+            "after:absolute after:-top-1 after:-right-2 after:text-red-500 after:content-['*']":
               required,
           })}
         >
@@ -42,36 +41,36 @@ const FormInput = ({
         </FieldLabel>
         <div
           className={cn(
-            "flex relative items-center border border-input rounded-md w-full",
+            'border-input relative flex w-full items-center rounded-md border',
             {
-              "border-destructive!": error,
-            },
+              'border-destructive!': error,
+            }
           )}
         >
-          <span className="absolute left-4 top-1/2 -translate-y-1/2">
+          <span className="absolute top-1/2 left-4 -translate-y-1/2">
             {icon && icon}
           </span>
           <Input
             ref={ref}
-            type={passwordReveal ? "text" : type}
+            type={passwordReveal ? 'text' : type}
             id={id}
             aria-invalid={isInvalid}
             className={cn(
-              "w-full bg-white dark:bg-neutral-800/45 rouneded-md border-none outline-none focus-visible:outline-none focus-visible:ring-primary/25",
+              'rouneded-md focus-visible:ring-primary/25 w-full border-none bg-white outline-none focus-visible:outline-none dark:bg-neutral-800/45',
               {
-                "px-10": icon,
-              },
+                'px-10': icon,
+              }
             )}
             {...rest}
           />
           <span
-            className={cn("cursor-pointer", passwordRevealClass)}
+            className={cn('cursor-pointer', passwordRevealClass)}
             onClick={() => setPasswordReveal(!passwordReveal)}
           >
             {passwordReveal ? (
-              <EyeIcon className="absolute right-4 top-1/2 -translate-y-1/2 size-4" />
+              <EyeIcon className="absolute top-1/2 right-4 size-4 -translate-y-1/2" />
             ) : (
-              <EyeClosedIcon className="absolute right-4 top-1/2 -translate-y-1/2 size-4" />
+              <EyeClosedIcon className="absolute top-1/2 right-4 size-4 -translate-y-1/2" />
             )}
           </span>
         </div>
@@ -84,8 +83,8 @@ const FormInput = ({
     <Field className="gap-1!" data-invalid={isInvalid}>
       <FieldLabel
         htmlFor={id}
-        className={cn("text-sm font-medium relative w-fit!", {
-          "after:absolute after:content-['*'] after:-top-1 after:-right-2 after:text-red-500":
+        className={cn('relative w-fit! text-sm font-medium', {
+          "after:absolute after:-top-1 after:-right-2 after:text-red-500 after:content-['*']":
             required,
         })}
       >
@@ -93,25 +92,25 @@ const FormInput = ({
       </FieldLabel>
       <div
         className={cn(
-          "flex relative bg-white dark:bg-neutral-800/45 rouneded-md items-center border border-input rounded-md w-full",
+          'rouneded-md border-input relative flex w-full items-center rounded-md border bg-white dark:bg-neutral-800/45',
           {
-            "border-destructive!": error,
-          },
+            'border-destructive!': error,
+          }
         )}
       >
-        <span className="absolute left-4 top-1/2 -translate-y-1/2">
+        <span className="absolute top-1/2 left-4 -translate-y-1/2">
           {icon && icon}
         </span>
         <Input
           ref={ref}
-          type={type ? type : "text"}
+          type={type ? type : 'text'}
           id={id}
           aria-invalid={isInvalid}
           className={cn(
-            "w-full bg-transparent! border-none outline-none focus-visible:outline-none focus-visible:ring-primary/25",
+            'focus-visible:ring-primary/25 w-full border-none bg-transparent! outline-none focus-visible:outline-none',
             {
-              "px-10": icon,
-            },
+              'px-10': icon,
+            }
           )}
           {...rest}
         />

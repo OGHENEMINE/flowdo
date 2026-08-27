@@ -26,10 +26,6 @@ const taskSelect = {
   createdAt: true,
    updatedAt: true,
   assignee: { select: { id: true, firstname: true, lastname: true } },
-  // Joined in the same query rather than left to the client to resolve: the
-  // workspace-wide task list shows which project each row came from, and
-  // fetching that per row would be one request per task. Null for a
-  // workspace-level task, which is a real answer and not a missing one.
   project: { select: { id: true, name: true } },
 } satisfies Prisma.TaskSelect;
 
@@ -83,9 +79,6 @@ export const fetchTasksService = async ({
 
     if (!projectMembership) throw new ForbiddenError("No project access");
 
-    // Project membership says nothing about which workspace the project sits in,
-    // so a real project addressed through the wrong workspaceId lands here
-    // instead of quietly returning that project's tasks under this workspace.
     const project = await prisma.project.findUnique({
       where: {
         id: projectId,
@@ -99,8 +92,6 @@ export const fetchTasksService = async ({
 
   const where: Prisma.TaskWhereInput = {
     workspaceId,
-    // Only narrows when the client asked for a column. Kanban sends it once per
-    // column; the table leaves it off and pages across all statuses.
     ...(status ? { status } : {}),
     ...(assigneeId !== undefined ? { assigneeId } : {}),
     ...(search
@@ -168,24 +159,14 @@ export const fetchTasksService = async ({
       pagination: {
         limit: pageSize,
         total,
-        // Read from the row rather than recomputed, so the anchor is always a
-        // row the client actually received.
         nextCursor: hasNextPage ? tasks[tasks.length - 1].id : null,
         hasNextPage,
       },
     };
   }
 
-  // A numbered table pager genuinely needs offsets: "jump to page 7" has no
-  // cursor expression, and totalPages has to be known to render the control.
   const currentPage = page ?? 1;
 
-  // One transaction so the count and the rows come from the same snapshot,
-  // otherwise a concurrent insert makes total disagree with the page contents.
-  //
-  // uuid v7 ids are time-ordered, so id is a stable tiebreaker: without it, rows
-  // created in the same tick can reshuffle between pages and offset paging then
-  // silently skips and duplicates.
   const [total, tasks] = await prisma.$transaction([
     prisma.task.count({ where }),
     prisma.task.findMany({

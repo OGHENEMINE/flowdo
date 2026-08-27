@@ -1,24 +1,24 @@
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import type { Task } from "@/services/task/task.type";
-import { cn } from "@/lib/utils";
-import { UserAvatar } from "@/components/user-avatar";
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from '@/components/ui/dropdown-menu';
+import { UserAvatar } from '@/components/user-avatar';
+import { cn } from '@/lib/utils';
+import type { Task } from '@/services/task/task.type';
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 // Maximize3, not Eye. An eye means *watch / subscribe* in this product category
 // (Jira watchers, GitHub watch) and *show-hide* everywhere else; the item opens
 // the task's detail view, which is an expand.
-import { Maximize3, Trash } from "iconsax-reactjs";
+import { Maximize3, Trash } from 'iconsax-reactjs';
 // Iconsax has no vertical three-dot glyph — `More` is horizontal and `More2` is
 // triangular — so this is one of the few places Lucide is the right answer. It
 // is also what both existing actions menus already use.
-import { MoreVertical } from "lucide-react";
+import { MoreVertical } from 'lucide-react';
 
 /**
  * `onViewTask` rather than a modal owned by the card. The modal used to be
@@ -63,11 +63,11 @@ const TasksCard = ({
       // twice.
       aria-label={task.title}
       className={cn(
-        "rounded-sm border shadow-sm border-border bg-card p-3 text-sm text-card-foreground",
-        "flex flex-col gap-3",
-        "cursor-grab active:cursor-grabbing",
-        "transition-colors duration-150 hover:border-primary/40",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+        'border-border bg-card text-card-foreground rounded-sm border p-3 text-sm shadow-sm',
+        'flex flex-col gap-3',
+        'cursor-grab active:cursor-grabbing',
+        'hover:border-primary/40 transition-colors duration-150',
+        'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none'
       )}
     >
       <div className="flex items-start gap-2">
@@ -86,7 +86,7 @@ const TasksCard = ({
               aria-label={`Open actions for ${task.title}`}
               onPointerDown={(event) => event.stopPropagation()}
               onKeyDown={(event) => event.stopPropagation()}
-              className="-my-1 size-7 shrink-0 cursor-pointer text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground -my-1 size-7 shrink-0 cursor-pointer"
             >
               <MoreVertical className="size-4" aria-hidden="true" />
             </Button>
@@ -107,7 +107,7 @@ const TasksCard = ({
             </DropdownMenuItem>
 
             <DropdownMenuSeparator />
-           
+
             <DropdownMenuItem className="cursor-pointer" variant="destructive">
               <Trash className="size-4" aria-hidden="true" />
               Delete

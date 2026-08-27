@@ -1,4 +1,4 @@
-import { useAuthStore } from "@/stores/auth.store";
+import { useAuthStore } from '@/stores/auth.store';
 
 /**
  * Resolves the workspace the user is currently acting in.

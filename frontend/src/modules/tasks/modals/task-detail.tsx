@@ -1,7 +1,8 @@
+import { columns, statusLabel } from '../../projects/data/task';
 import FormTextarea from '@/components/form/form-textarea';
 import LoadingButton from '@/components/loading-button';
-import { ReusableBadge } from '@/components/reusable-badge';
 import Modal from '@/components/modal';
+import { ReusableBadge } from '@/components/reusable-badge';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -11,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
 import {
   Tooltip,
   TooltipContent,
@@ -19,6 +21,11 @@ import {
 import { UserAvatar } from '@/components/user-avatar';
 import { useActiveWorkspace } from '@/hooks/use-active-workspace';
 import { cn } from '@/lib/utils';
+import { TASK_PRIORITIES } from '@/schema/tasks/create';
+import {
+  updateTaskSchema,
+  type UpdateTaskSchemaType,
+} from '@/schema/tasks/update';
 import { PROJECT_ENDPOINT } from '@/services/project/project.endpoint';
 import { TASK_ENDPOINT } from '@/services/task/task.endpoint';
 import { useUpdateTask } from '@/services/task/task.query';
@@ -27,23 +34,16 @@ import type {
   TaskPriority,
   UpdateTaskPayload,
 } from '@/services/task/task.type';
-import { TASK_PRIORITIES } from '@/schema/tasks/create';
-import {
-  updateTaskSchema,
-  type UpdateTaskSchemaType,
-} from '@/schema/tasks/update';
+import { useDateFormatter } from '@/utils/format-date';
 import { toastError } from '@/utils/toast-error';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { formatDistanceToNowStrict } from 'date-fns';
-import { useDateFormatter } from '@/utils/format-date';
 import { ArrowDown2 } from 'iconsax-reactjs';
+import { CheckCircle2 } from 'lucide-react';
 import { Fragment } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
-import { columns, statusLabel } from '../../projects/data/task';
-import { Input } from '@/components/ui/input';
-import { CheckCircle2 } from 'lucide-react';
 
 const FORM_ID = 'task-detail-form';
 const NO_PRIORITY = 'none';

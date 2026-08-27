@@ -1,22 +1,22 @@
 // Mirrors the ProjectStatus enum in the backend prisma schema.
-export type ProjectStatus = "active" | "completed" | "archived";
+export type ProjectStatus = 'active' | 'completed' | 'archived';
 
 // Mirrors PROJECT_SORT_FIELDS in the backend project validator. Anything else
 // is rejected by the API, so keeping this closed catches typos at compile time.
 export type ProjectSortField =
-  | "name"
-  | "status"
-  | "dueDate"
-  | "timeSpent"
-  | "createdAt"
+  | 'name'
+  | 'status'
+  | 'dueDate'
+  | 'timeSpent'
+  | 'createdAt'
   // Like progress, an aggregate rather than a column — see the backend's
   // PROJECT_SORT_COLUMNS.
-  | "totalTasks"
+  | 'totalTasks'
   // Sorted by the backend's aggregate, not by a column. Projects with no tasks
   // have no progress to speak of, so they sort last whichever way you order it.
-  | "progress";
+  | 'progress';
 
-export type SortOrder = "asc" | "desc";
+export type SortOrder = 'asc' | 'desc';
 
 /**
  * The shape `projectDTO` returns on the backend, and what creating a project

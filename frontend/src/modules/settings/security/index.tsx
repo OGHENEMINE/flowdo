@@ -1,20 +1,20 @@
-import { ReusableTabs } from "@/components/reusable-tabs";
+import Password from './password';
+import Privacy from './privacy';
+import Sessions from './sessions';
+import Twofa from './two-fa';
+import { ReusableTabs } from '@/components/reusable-tabs';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Key, Laptop, Lock, Eye } from "lucide-react";
-import Password from "./password";
-import Sessions from "./sessions";
-import Twofa from "./two-fa";
-import Privacy from "./privacy";
+} from '@/components/ui/card';
+import { Key, Laptop, Lock, Eye } from 'lucide-react';
 
 const SECURITY_TABS = [
   {
-    value: "password",
+    value: 'password',
     label: (
       <>
         <Key className="h-4 w-4" />
@@ -22,10 +22,10 @@ const SECURITY_TABS = [
       </>
     ),
     content: <Password />,
-    contentProps: { className: "pt-4" },
+    contentProps: { className: 'pt-4' },
   },
   {
-    value: "sessions",
+    value: 'sessions',
     label: (
       <>
         <Laptop className="h-4 w-4" />
@@ -33,10 +33,10 @@ const SECURITY_TABS = [
       </>
     ),
     content: <Sessions />,
-    contentProps: { className: "pt-4" },
+    contentProps: { className: 'pt-4' },
   },
   {
-    value: "2fa",
+    value: '2fa',
     label: (
       <>
         <Lock className="h-4 w-4" />
@@ -44,10 +44,10 @@ const SECURITY_TABS = [
       </>
     ),
     content: <Twofa />,
-    contentProps: { className: "pt-4" },
+    contentProps: { className: 'pt-4' },
   },
   {
-    value: "privacy",
+    value: 'privacy',
     label: (
       <>
         <Eye className="h-4 w-4" />
@@ -55,13 +55,13 @@ const SECURITY_TABS = [
       </>
     ),
     content: <Privacy />,
-    contentProps: { className: "pt-4" },
+    contentProps: { className: 'pt-4' },
   },
 ] as const;
 
 const Security = () => {
   return (
-    <Card className="bg-card border-slate-200/70 dark:border-neutral-800 shadow-none">
+    <Card className="bg-card border-slate-200/70 shadow-none dark:border-neutral-800">
       <CardHeader>
         <CardTitle>Security & Privacy</CardTitle>
         <CardDescription>

@@ -1,10 +1,10 @@
-import { UserAvatar } from "@/components/user-avatar";
-import { Button } from "@/components/ui/button";
-import { PenLine } from "lucide-react";
-import { menuItems } from "./data.tsx";
-import { cn } from "@/lib/utils";
-import { ScrollArea } from "@radix-ui/react-scroll-area";
-import { useAuthStore } from "@/stores/auth.store";
+import { menuItems } from './data.tsx';
+import { Button } from '@/components/ui/button';
+import { UserAvatar } from '@/components/user-avatar';
+import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/stores/auth.store';
+import { ScrollArea } from '@radix-ui/react-scroll-area';
+import { PenLine } from 'lucide-react';
 
 const SettingSidebar = ({
   activePage,
@@ -18,19 +18,19 @@ const SettingSidebar = ({
   return (
     // Below `lg` this is the whole screen rather than a 2-of-10 column, so it
     // drops the panel treatment and reads as a plain list.
-    <div className="h-full rounded-xl max-lg:border-0 max-lg:bg-transparent max-lg:p-0 lg:border lg:border-slate-200/70 lg:bg-card lg:p-5 lg:dark:border-neutral-800">
-      <div className="text-center max-lg:rounded-xl max-lg:border max-lg:border-slate-200/70 max-lg:bg-card max-lg:p-5 max-lg:dark:border-neutral-800">
+    <div className="lg:bg-card h-full rounded-xl max-lg:border-0 max-lg:bg-transparent max-lg:p-0 lg:border lg:border-slate-200/70 lg:p-5 lg:dark:border-neutral-800">
+      <div className="max-lg:bg-card text-center max-lg:rounded-xl max-lg:border max-lg:border-slate-200/70 max-lg:p-5 max-lg:dark:border-neutral-800">
         <div className="relative mx-auto w-fit">
           <UserAvatar
             firstname={user?.firstname}
             lastname={user?.lastname}
-            className="size-20 mx-auto border border-slate-200/70 dark:border-neutral-800 lg:size-28 [&_[data-slot=avatar-fallback]]:text-2xl"
+            className="mx-auto size-20 border border-slate-200/70 lg:size-28 dark:border-neutral-800 [&_[data-slot=avatar-fallback]]:text-2xl"
           />
           <Button
             type="button"
             aria-label="Change profile photo"
             size="icon-sm"
-            className="absolute bottom-1 right-1 rounded-full bg-primary text-white hover:bg-primary"
+            className="bg-primary hover:bg-primary absolute right-1 bottom-1 rounded-full text-white"
           >
             <PenLine className="size-4" />
           </Button>
@@ -38,10 +38,10 @@ const SettingSidebar = ({
         <p className="mt-1 font-medium">
           {user?.firstname || user?.lastname
             ? `${user?.firstname} ${user?.lastname}`
-            : "N/A User"}
+            : 'N/A User'}
         </p>
-        <p className="truncate text-xs text-muted-foreground">
-          {user?.email ?? "---"}
+        <p className="text-muted-foreground truncate text-xs">
+          {user?.email ?? '---'}
         </p>
       </div>
 
@@ -57,7 +57,7 @@ const SettingSidebar = ({
             underline tabs inside a section stay visibly a level below it. */}
         <nav
           aria-label="Settings sections"
-          className="mt-5 space-y-1 max-lg:flex max-lg:gap-0.5 max-lg:space-y-0 max-lg:rounded-lg max-lg:bg-muted max-lg:p-[3px]"
+          className="max-lg:bg-muted mt-5 space-y-1 max-lg:flex max-lg:gap-0.5 max-lg:space-y-0 max-lg:rounded-lg max-lg:p-[3px]"
         >
           {menuItems.map((item) => {
             const isActive = item.label === activePage;
@@ -66,14 +66,14 @@ const SettingSidebar = ({
               <Button
                 key={item.label}
                 variant="ghost"
-                aria-current={isActive ? "page" : undefined}
+                aria-current={isActive ? 'page' : undefined}
                 onClick={() => setActivePage(item.label)}
                 className={cn(
-                  "group relative w-full cursor-pointer justify-start overflow-hidden",
-                  "transition-all duration-200 ease-in-out",
+                  'group relative w-full cursor-pointer justify-start overflow-hidden',
+                  'transition-all duration-200 ease-in-out',
                   // A segment on a phone: an equal share of the track, centred,
                   // and 44px tall so it is a real touch target.
-                  "max-lg:min-h-11 max-lg:flex-1 max-lg:justify-center max-lg:rounded-md max-lg:border max-lg:border-transparent max-lg:bg-transparent max-lg:px-2",
+                  'max-lg:min-h-11 max-lg:flex-1 max-lg:justify-center max-lg:rounded-md max-lg:border max-lg:border-transparent max-lg:bg-transparent max-lg:px-2',
                   {
                     // The raised chip, borrowed from ui/tabs. Elevation carries
                     // the state as well as colour does, so which section is
@@ -94,11 +94,11 @@ const SettingSidebar = ({
                     // into its own track; the label meanwhile dropped from
                     // primary to foreground. Neither shows on a phone, which is
                     // exactly why they were easy to leave broken.
-                    "font-medium text-primary hover:text-primary lg:rounded-md lg:hover:bg-transparent! max-lg:bg-background max-lg:shadow-sm max-lg:hover:bg-background max-lg:dark:bg-input/30 max-lg:dark:hover:bg-input/30":
+                    'text-primary hover:text-primary max-lg:bg-background max-lg:hover:bg-background max-lg:dark:bg-input/30 max-lg:dark:hover:bg-input/30 font-medium max-lg:shadow-sm lg:rounded-md lg:hover:bg-transparent!':
                       isActive,
-                    "font-normal text-muted-foreground/70 hover:bg-muted/50 hover:text-foreground max-lg:hover:bg-transparent":
+                    'text-muted-foreground/70 hover:bg-muted/50 hover:text-foreground font-normal max-lg:hover:bg-transparent':
                       !isActive,
-                  },
+                  }
                 )}
               >
                 {/* Rail only. Three segments split 343px on a phone, and
@@ -107,8 +107,8 @@ const SettingSidebar = ({
                     costs the longest label its room. The text carries it. */}
                 <item.icon
                   className={cn(
-                    "mr-2 size-[18px] shrink-0 transition-all duration-200 max-lg:hidden",
-                    isActive ? "scale-110" : "scale-100 group-hover:scale-105",
+                    'mr-2 size-[18px] shrink-0 transition-all duration-200 max-lg:hidden',
+                    isActive ? 'scale-110' : 'scale-100 group-hover:scale-105'
                   )}
                 />
 
@@ -117,7 +117,7 @@ const SettingSidebar = ({
                 </span>
 
                 {!isActive && (
-                  <span className="absolute inset-0 -z-10 bg-primary/5 opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
+                  <span className="bg-primary/5 absolute inset-0 -z-10 opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
                 )}
               </Button>
             );

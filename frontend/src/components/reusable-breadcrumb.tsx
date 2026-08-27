@@ -1,5 +1,3 @@
-import { Fragment, type ReactNode } from "react";
-import { Link } from "react-router";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -7,8 +5,10 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
-import { cn } from "@/lib/utils";
+} from '@/components/ui/breadcrumb';
+import { cn } from '@/lib/utils';
+import { Fragment, type ReactNode } from 'react';
+import { Link } from 'react-router';
 
 export type CrumbItem = {
   /** ReactNode, not string, so a crumb can hold a Skeleton while its name loads. */
@@ -38,7 +38,7 @@ export function ReusableBreadcrumb({
   className?: string;
 }) {
   return (
-    <Breadcrumb className={cn("min-w-0", className)}>
+    <Breadcrumb className={cn('min-w-0', className)}>
       <BreadcrumbList className="min-w-0 flex-nowrap">
         {crumbs.map((crumb, index) => {
           const isCurrent = crumb.currentPage || !crumb.to;
@@ -48,17 +48,17 @@ export function ReusableBreadcrumb({
             // Index as key: a breadcrumb is a positional trail, so position is
             // the identity. Labels are ReactNode and cannot be keyed on.
             <Fragment key={index}>
-              <BreadcrumbItem className={isCurrent ? "min-w-0" : "shrink-0"}>
+              <BreadcrumbItem className={isCurrent ? 'min-w-0' : 'shrink-0'}>
                 {isCurrent ? (
-                  <BreadcrumbPage className="min-w-0 truncate text-foreground">
+                  <BreadcrumbPage className="text-foreground min-w-0 truncate">
                     {crumb.label}
                   </BreadcrumbPage>
                 ) : (
                   <BreadcrumbLink
                     asChild
                     className={cn(
-                      "text-muted-foreground hover:text-foreground",
-                      "rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+                      'text-muted-foreground hover:text-foreground',
+                      'focus-visible:ring-ring rounded-sm focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none'
                     )}
                   >
                     <Link to={crumb.to!}>{crumb.label}</Link>

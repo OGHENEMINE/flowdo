@@ -1,24 +1,24 @@
-import FormDatePicker from "@/components/form/form-date-picker";
-import FormInput from "@/components/form/form-input";
-import FormSelect from "@/components/form/form-select";
-import FormTextarea from "@/components/form/form-textarea";
-import LoadingButton from "@/components/loading-button";
-import Modal from "@/components/modal";
-import { Button } from "@/components/ui/button";
-import { useActiveWorkspace } from "@/hooks/use-active-workspace";
+import FormDatePicker from '@/components/form/form-date-picker';
+import FormInput from '@/components/form/form-input';
+import FormSelect from '@/components/form/form-select';
+import FormTextarea from '@/components/form/form-textarea';
+import LoadingButton from '@/components/loading-button';
+import Modal from '@/components/modal';
+import { Button } from '@/components/ui/button';
+import { useActiveWorkspace } from '@/hooks/use-active-workspace';
 import {
   createTaskSchema,
   TASK_PRIORITIES,
   type CreateTaskSchemaType,
-} from "@/schema/tasks/create";
-import { PROJECT_ENDPOINT } from "@/services/project/project.endpoint";
-import { TASK_ENDPOINT } from "@/services/task/task.endpoint";
-import { useCreateTask } from "@/services/task/task.query";
-import { toastError } from "@/utils/toast-error";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
-import { Controller, useForm } from "react-hook-form";
-import { toast } from "sonner";
+} from '@/schema/tasks/create';
+import { PROJECT_ENDPOINT } from '@/services/project/project.endpoint';
+import { TASK_ENDPOINT } from '@/services/task/task.endpoint';
+import { useCreateTask } from '@/services/task/task.query';
+import { toastError } from '@/utils/toast-error';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
+import { Controller, useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 
 // Built once from the schema's own list, so a priority added there shows up here
 // rather than the two drifting apart.
@@ -44,10 +44,10 @@ const CreateTaskModal = ({
     control,
     formState: { isValid, errors },
   } = useForm<CreateTaskSchemaType>({
-    mode: "onChange",
+    mode: 'onChange',
     defaultValues: {
-      title: "",
-      description: "",
+      title: '',
+      description: '',
       priority: undefined,
       dueDate: undefined,
     },
@@ -55,27 +55,27 @@ const CreateTaskModal = ({
   });
 
   const { mutate: createTask, isPending: isCreatingTask } = useCreateTask(
-    activeWorkspace?.id ?? "",
+    activeWorkspace?.id ?? '',
     {
       onSuccess: () => {
-        toast.success("Task created successfully");
+        toast.success('Task created successfully');
         queryClient.invalidateQueries({
           queryKey: TASK_ENDPOINT.FETCH_TASKS.QUERY_KEY(
-            activeWorkspace?.id ?? "",
+            activeWorkspace?.id ?? ''
           ),
         });
         if (projectId) {
           queryClient.invalidateQueries({
             queryKey: PROJECT_ENDPOINT.FETCH_PROJECT_DETAIL.QUERY_KEY(
-              activeWorkspace?.id ?? "",
-              projectId,
+              activeWorkspace?.id ?? '',
+              projectId
             ),
           });
         }
         onOpenChange(false);
       },
       onError: (error) => toastError(error),
-    },
+    }
   );
 
   const onCreateTask = (data: CreateTaskSchemaType) => {
@@ -108,34 +108,34 @@ const CreateTaskModal = ({
           />
           <div className="grid grid-cols-2 gap-3">
             <Controller
-            name="priority"
-            control={control}
-            render={({ field }) => (
-              <FormSelect
-                label="Priority"
-                options={priorityOptions}
-                value={field.value}
-                onValueChange={field.onChange}
-                placeholder="Select task priority"
-              />
-            )}
-          />
-          <Controller
-            name="dueDate"
-            control={control}
-            render={({ field }) => (
-              <FormDatePicker
-                label="Due date"
-                value={field.value}
-                onChange={field.onChange}
-                placeholder="Select due date"
-                error={errors?.dueDate}
-                className="hover:bg-transparent hover:text-muted-foreground"
-                // Disable any day before today; today stays selectable.
-                minDate={new Date()}
-              />
-            )}
-          />
+              name="priority"
+              control={control}
+              render={({ field }) => (
+                <FormSelect
+                  label="Priority"
+                  options={priorityOptions}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  placeholder="Select task priority"
+                />
+              )}
+            />
+            <Controller
+              name="dueDate"
+              control={control}
+              render={({ field }) => (
+                <FormDatePicker
+                  label="Due date"
+                  value={field.value}
+                  onChange={field.onChange}
+                  placeholder="Select due date"
+                  error={errors?.dueDate}
+                  className="hover:text-muted-foreground hover:bg-transparent"
+                  // Disable any day before today; today stays selectable.
+                  minDate={new Date()}
+                />
+              )}
+            />
           </div>
           <Controller
             name="description"
@@ -157,7 +157,7 @@ const CreateTaskModal = ({
             )}
           />
         </div>
-        <div className="flex items-center gap-2 border-t border-t-muted pt-3">
+        <div className="border-t-muted flex items-center gap-2 border-t pt-3">
           <Button
             variant="outline"
             type="button"

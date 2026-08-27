@@ -1,28 +1,28 @@
-import { useActiveWorkspace } from "@/hooks/use-active-workspace";
-import { TASK_ENDPOINT } from "@/services/task/task.endpoint";
+import TaskDetailModal from '../tasks/modals/task-detail';
+import { columns } from './data/task';
+import KanbanColumn from './kanban-column';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { useActiveWorkspace } from '@/hooks/use-active-workspace';
+import { TASK_ENDPOINT } from '@/services/task/task.endpoint';
 import {
   useFetchTaskBoardColumn,
   useUpdateTask,
-} from "@/services/task/task.query";
-import type { Task, TaskStatus } from "@/services/task/task.type";
-import { positionForDrop, resolveDropIndex } from "@/utils/board-position";
-import { toastError } from "@/utils/toast-error";
+} from '@/services/task/task.query';
+import type { Task, TaskStatus } from '@/services/task/task.type';
+import { positionForDrop, resolveDropIndex } from '@/utils/board-position';
+import { toastError } from '@/utils/toast-error';
 import {
   closestCorners,
   DndContext,
   type DragEndEvent,
   type DragOverEvent,
   type DragStartEvent,
-} from "@dnd-kit/core";
-import { restrictToFirstScrollableAncestor } from "@dnd-kit/modifiers";
-import { useQueryClient } from "@tanstack/react-query";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { parseAsString, useQueryState } from "nuqs";
-import { useMemo, useRef, useState } from "react";
-import { useParams } from "react-router";
-import { columns } from "./data/task";
-import KanbanColumn from "./kanban-column";
-import TaskDetailModal from "../tasks/modals/task-detail";
+} from '@dnd-kit/core';
+import { restrictToFirstScrollableAncestor } from '@dnd-kit/modifiers';
+import { useQueryClient } from '@tanstack/react-query';
+import { parseAsString, useQueryState } from 'nuqs';
+import { useMemo, useRef, useState } from 'react';
+import { useParams } from 'react-router';
 
 /** A card's dragged-to slot, held locally until the server confirms it. */
 type PendingMove = { status: TaskStatus; position: number };
@@ -34,18 +34,18 @@ const KanbanView = () => {
   const { projectId } = useParams();
   const queryClient = useQueryClient();
   const activeWorkspace = useActiveWorkspace();
-  const workspaceId = activeWorkspace?.id ?? "";
+  const workspaceId = activeWorkspace?.id ?? '';
   // Same URL param the header writes and the list view reads, so a term typed on
   // either view filters the board too. Changing it gives every column query a new
   // key, which restarts the board's cursor paging against the filtered set — no
   // manual page reset needed, unlike the list view's offset pager.
-  const [search] = useQueryState("search", parseAsString.withDefault(""));
+  const [search] = useQueryState('search', parseAsString.withDefault(''));
   const scope = { projectId, search: search || undefined };
 
-  const toDo = useFetchTaskBoardColumn(workspaceId, "to_do", scope);
-  const inProgress = useFetchTaskBoardColumn(workspaceId, "in_progress", scope);
-  const onHold = useFetchTaskBoardColumn(workspaceId, "on_hold", scope);
-  const done = useFetchTaskBoardColumn(workspaceId, "done", scope);
+  const toDo = useFetchTaskBoardColumn(workspaceId, 'to_do', scope);
+  const inProgress = useFetchTaskBoardColumn(workspaceId, 'in_progress', scope);
+  const onHold = useFetchTaskBoardColumn(workspaceId, 'on_hold', scope);
+  const done = useFetchTaskBoardColumn(workspaceId, 'done', scope);
 
   const byStatus = useMemo(
     () =>
@@ -55,7 +55,7 @@ const KanbanView = () => {
         on_hold: onHold,
         done,
       }) as const,
-    [toDo, inProgress, onHold, done],
+    [toDo, inProgress, onHold, done]
   );
 
   const serverTasks = useMemo(
@@ -65,16 +65,16 @@ const KanbanView = () => {
       // transition. React Query's structural sharing keeps `.data` referentially
       // stable across refetches that changed nothing.
       [toDo.data, inProgress.data, onHold.data, done.data].flatMap(
-        (data) => data?.pages.flatMap((page) => page.tasks) ?? [],
+        (data) => data?.pages.flatMap((page) => page.tasks) ?? []
       ),
-    [toDo.data, done.data, inProgress.data, onHold.data],
+    [toDo.data, done.data, inProgress.data, onHold.data]
   );
 
   // A drag has to move the card before the server has confirmed it. Only that
   // delta is local state — the board itself is derived, so there is nothing to
   // keep in sync and no effect to do the syncing.
   const [pendingMoves, setPendingMoves] = useState<Record<string, PendingMove>>(
-    {},
+    {}
   );
 
   const tasks = useMemo(() => {
@@ -115,7 +115,7 @@ const KanbanView = () => {
   // Held in state, not a ref: the columns take it as the root for their paging
   // observers, and they have to re-run that effect once it actually exists.
   const [boardViewport, setBoardViewport] = useState<HTMLDivElement | null>(
-    null,
+    null
   );
 
   // The board owns the open task, not the card that was clicked — same as the
@@ -141,9 +141,9 @@ const KanbanView = () => {
             .sort((a, b) => b.position - a.position);
           return acc;
         },
-        {} as Record<TaskStatus, Task[]>,
+        {} as Record<TaskStatus, Task[]>
       ),
-    [tasks],
+    [tasks]
   );
 
   // Captured at drag start, before onDragOver has moved anything: every later
@@ -240,13 +240,13 @@ const KanbanView = () => {
             queryClient.invalidateQueries({
               queryKey: TASK_ENDPOINT.FETCH_TASKS.QUERY_KEY(workspaceId, {
                 ...scope,
-                view: "kanban",
+                view: 'kanban',
                 status,
               }),
-            }),
+            })
           );
         },
-      },
+      }
     );
   };
 

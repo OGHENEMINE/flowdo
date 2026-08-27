@@ -1,20 +1,19 @@
-import { ReusableBadge } from "@/components/reusable-badge";
-import { Button } from "@/components/ui/button";
+import { DueDateCell } from './due-date-cell';
+import { ReusableBadge } from '@/components/reusable-badge';
+import { SortHeader } from '@/components/sort-header';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
-import type { Task } from "@/services/task/task.type";
-import type { ColumnDef } from "@tanstack/react-table";
-import { DueDateCell } from "./due-date-cell";
-import { MoreVertical } from "lucide-react";
-import { Maximize3, Trash } from "iconsax-reactjs";
-import { SortHeader } from "@/components/sort-header";
-
+} from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
+import type { Task } from '@/services/task/task.type';
+import type { ColumnDef } from '@tanstack/react-table';
+import { Maximize3, Trash } from 'iconsax-reactjs';
+import { MoreVertical } from 'lucide-react';
 
 const formatTimeSpent = (seconds: number) => {
   if (!seconds) return null;
@@ -36,14 +35,14 @@ export const listViewColumns = ({
   onViewTask: (task: Task) => void;
 }): ColumnDef<Task>[] => [
   {
-    accessorKey: "title",
+    accessorKey: 'title',
     header: ({ column }) => <SortHeader column={column} title="Task" />,
     cell: ({ row }) => {
       return <p className="first-letter:uppercase">{row.original.title}</p>;
     },
   },
   {
-    accessorKey: "status",
+    accessorKey: 'status',
     header: ({ column }) => <SortHeader column={column} title="Status" />,
     cell: ({ row }) => (
       <ReusableBadge
@@ -53,18 +52,18 @@ export const listViewColumns = ({
     ),
   },
   {
-    accessorKey: "priority",
+    accessorKey: 'priority',
     header: ({ column }) => <SortHeader column={column} title="Priority" />,
     cell: ({ row }) => {
       const priority = row.original.priority;
       if (!priority) return <p className="text-muted-foreground">—</p>;
       return (
         <p
-          className={cn("capitalize", {
-            "text-red-700 dark:text-red-300": priority === "urgent",
-            "text-orange-700 dark:text-orange-300": priority === "high",
-            "text-yellow-700 dark:text-yellow-300": priority === "medium",
-            "text-green-700 dark:text-green-300": priority === "low",
+          className={cn('capitalize', {
+            'text-red-700 dark:text-red-300': priority === 'urgent',
+            'text-orange-700 dark:text-orange-300': priority === 'high',
+            'text-yellow-700 dark:text-yellow-300': priority === 'medium',
+            'text-green-700 dark:text-green-300': priority === 'low',
           })}
         >
           {priority}
@@ -73,12 +72,12 @@ export const listViewColumns = ({
     },
   },
   {
-    accessorKey: "dueDate",
+    accessorKey: 'dueDate',
     header: ({ column }) => <SortHeader column={column} title="Due date" />,
     cell: ({ row }) => <DueDateCell value={row.original.dueDate} />,
   },
   {
-    accessorKey: "assignee",
+    accessorKey: 'assignee',
     header: ({ column }) => <SortHeader column={column} title="Assignee" />,
     cell: ({ row }) => {
       const assignee = row.original.assignee;
@@ -90,7 +89,7 @@ export const listViewColumns = ({
     },
   },
   {
-    accessorKey: "timeSpent",
+    accessorKey: 'timeSpent',
     header: () => <p className="text-center">Time tracker</p>,
     cell: ({ row }) => {
       const timeSpent = formatTimeSpent(row.original.timeSpent);
@@ -102,7 +101,7 @@ export const listViewColumns = ({
     },
   },
   {
-    id: "action",
+    id: 'action',
     size: 20,
     cell: ({ row }) => (
       <DropdownMenu>
@@ -113,7 +112,10 @@ export const listViewColumns = ({
             className="cursor-pointer"
             aria-label={`Open actions for ${row.original.title}`}
           >
-            <MoreVertical className="text-muted-foreground" aria-hidden="true" />
+            <MoreVertical
+              className="text-muted-foreground"
+              aria-hidden="true"
+            />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">

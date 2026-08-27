@@ -1,7 +1,8 @@
-import FormInput from "@/components/form/form-input";
-import FormTextarea from "@/components/form/form-textarea";
-import Modal from "@/components/modal";
-import { Button } from "@/components/ui/button";
+import FormInput from '@/components/form/form-input';
+import FormTextarea from '@/components/form/form-textarea';
+import Modal from '@/components/modal';
+import { Button } from '@/components/ui/button';
+
 const CreateWorkspaceModal = ({
   open,
   onOpenChange,
