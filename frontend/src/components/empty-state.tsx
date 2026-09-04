@@ -1,13 +1,7 @@
 import { Button } from './ui/button';
+import { LottieLazyImage } from '@/utils/lazy-load-dotlottie';
 import type { DotLottie } from '@lottiefiles/dotlottie-react';
-import {
-  lazy,
-  Suspense,
-  type FC,
-  type ReactNode,
-  useEffect,
-  useState,
-} from 'react';
+import { type FC, type ReactNode, useEffect, useState } from 'react';
 
 type EmptyComponentProps = {
   title?: ReactNode;
@@ -16,15 +10,9 @@ type EmptyComponentProps = {
   buttonLabel?: string;
   onButtonClick?: VoidFunction;
   buttonClassName?: string;
-  animationData?: string;
+  src?: string;
   showButton?: boolean;
 };
-
-const DotLottieReactLazy = lazy(() =>
-  import('@lottiefiles/dotlottie-react').then((module) => ({
-    default: module.DotLottieReact,
-  }))
-);
 
 const EmptyState: FC<EmptyComponentProps> = ({
   title = 'No item found',
@@ -33,7 +21,7 @@ const EmptyState: FC<EmptyComponentProps> = ({
   buttonLabel = 'Refresh',
   onButtonClick,
   buttonClassName = 'mt-2',
-  animationData = 'https://lottie.host/654048fa-de81-4cba-992b-c62459fa1449/pFfE0waTtx.lottie',
+  src = 'https://lottie.host/654048fa-de81-4cba-992b-c62459fa1449/pFfE0waTtx.lottie',
   showButton = !!onButtonClick,
 }) => {
   const [dotLottie, setDotLottie] = useState<DotLottie | null>(null);
@@ -59,16 +47,12 @@ const EmptyState: FC<EmptyComponentProps> = ({
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center">
-      {animationData && (
-        <Suspense fallback={null}>
-          <DotLottieReactLazy
-            src={animationData}
-            loop
-            autoplay
-            dotLottieRefCallback={setDotLottie}
-            className="mx-auto h-[300px] w-[300px]"
-          />
-        </Suspense>
+      {src && (
+        <LottieLazyImage
+          src={src}
+          setDotLottie={setDotLottie}
+          containerClassName=" h-[300px] w-[300px]"
+        />
       )}
       {icon}
       <div className="flex flex-col items-center justify-center gap-1">

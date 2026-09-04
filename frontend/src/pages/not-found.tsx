@@ -1,9 +1,10 @@
-import { DotLottieReact } from '@lottiefiles/dotlottie-react';
+import { LottieLazyImage } from '@/utils/lazy-load-dotlottie';
 import { ArrowLeftCircle } from 'lucide-react';
 import { useNavigate } from 'react-router';
 
 const NotFound = () => {
   const navigate = useNavigate();
+
   return (
     <div className="px-6text-slate-50 flex min-h-dvh items-center justify-center bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
       <div className="w-full max-w-3xl space-y-10 text-center">
@@ -12,11 +13,10 @@ const NotFound = () => {
             4
           </span>
           <div className="absolute inset-0 flex items-center justify-center">
-            <DotLottieReact
+            <LottieLazyImage
               src="https://lottie.host/8dc16a99-064a-4de6-afbd-7c1a9c61f1ff/0ykClcSuYe.lottie"
-              loop
-              autoplay
-              className="h-full w-auto"
+              containerClassName="aspect-[2/1] h-full"
+              skeletonClassName="m-auto h-32 w-32 rounded-full bg-slate-100/5"
             />
           </div>
           <span className="pointer-events-none text-[24rem] font-black tracking-tight text-slate-300 select-none">

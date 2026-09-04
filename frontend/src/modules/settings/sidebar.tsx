@@ -16,8 +16,6 @@ const SettingSidebar = ({
   const user = useAuthStore((state) => state.user);
 
   return (
-    // Below `lg` this is the whole screen rather than a 2-of-10 column, so it
-    // drops the panel treatment and reads as a plain list.
     <div className="lg:bg-card h-full rounded-xl max-lg:border-0 max-lg:bg-transparent max-lg:p-0 lg:border lg:border-slate-200/70 lg:p-5 lg:dark:border-neutral-800">
       <div className="max-lg:bg-card text-center max-lg:rounded-xl max-lg:border max-lg:border-slate-200/70 max-lg:p-5 max-lg:dark:border-neutral-800">
         <div className="relative mx-auto w-fit">
@@ -46,15 +44,6 @@ const SettingSidebar = ({
       </div>
 
       <ScrollArea>
-        {/* A segmented control on a phone, a nav rail on a desktop. Same markup
-            either way — only the row's chrome changes, so there is one source
-            of truth for which section is current.
-
-            Still a <nav> with aria-current rather than a tablist: these three
-            switch a URL, and Security and Preferences each contain a real
-            tablist of their own. The track borrows its shape from ui/tabs so
-            the control reads as the app's segmented control, while the
-            underline tabs inside a section stay visibly a level below it. */}
         <nav
           aria-label="Settings sections"
           className="max-lg:bg-muted mt-5 space-y-1 max-lg:flex max-lg:gap-0.5 max-lg:space-y-0 max-lg:rounded-lg max-lg:p-[3px]"

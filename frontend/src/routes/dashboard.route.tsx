@@ -1,10 +1,12 @@
 import DashboardLayout from '../components/layouts/dashboard-layout';
 import { DefaultLanding } from '@/pages/dashboard';
-import ProjectDetail from '@/pages/project-detail';
-import Projects from '@/pages/projects';
-import Settings from '@/pages/settings';
-import Tasks from '@/pages/tasks';
+import { lazy } from 'react';
 import type { RouteObject } from 'react-router';
+
+const ProjectDetail = lazy(() => import('@/pages/project-detail'));
+const Projects = lazy(() => import('@/pages/projects'));
+const Settings = lazy(() => import('@/pages/settings'));
+const Tasks = lazy(() => import('@/pages/tasks'));
 
 // interface protectedRouteObject extends Omit<RouteObject, "children"> {
 //   permissions?: string[];

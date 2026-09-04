@@ -49,8 +49,6 @@ export const resolveDropIndex = (
 
   const from = column.findIndex((task) => task.id === activeId);
   const to = column.findIndex((task) => task.id === overId);
-  // from === -1 means the card is arriving from another column, so there is no
-  // gap behind it and nothing shifted up.
   const movingDown = from !== -1 && from < to;
 
   return movingDown ? overIndex + 1 : overIndex;
@@ -60,7 +58,6 @@ export const positionForDrop = (column: Task[], index: number): number => {
   const above = column[index - 1];
   const below = column[index];
 
-  // Empty column: seed from the clock, the same way a newly created task does.
   if (!above && !below) return Date.now();
   if (!above) return below.position + POSITION_STEP;
   if (!below) return above.position - POSITION_STEP;

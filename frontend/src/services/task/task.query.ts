@@ -93,10 +93,6 @@ export const useCreateTask = (
   });
 };
 
-/**
- * The variables carry the task id alongside the patch, because one hook serves
- * every card on the board — keying the hook per task would mean a hook per card.
- */
 export type UpdateTaskVariables = {
   taskId: string;
   payload: UpdateTaskPayload;

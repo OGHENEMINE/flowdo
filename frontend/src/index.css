@@ -199,3 +199,58 @@
     }
   }
 }
+
+/* FLOWDO route loader: pathLength="1" normalises every letter outline to a
+   length of 1, so one dashoffset keyframe draws them all at the same rate. */
+@keyframes flowdo-write {
+  0% {
+    stroke-dashoffset: 1;
+    fill-opacity: 0;
+  }
+  41% {
+    stroke-dashoffset: 0;
+    fill-opacity: 0;
+  }
+  61% {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+  }
+}
+.flowdo-letter {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  fill-opacity: 0;
+  animation: flowdo-write 2.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flowdo-letter {
+    animation: none;
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+  }
+}
+
+/* Route chunks are small (not-found is ~2 kB), so on a fast connection the
+   Suspense fallback mounts for ~40ms and reads as a flicker. Holding it at
+   opacity 0 for 300ms means it only becomes visible when a load is genuinely
+   slow — 416ms on 3G — and never flashes otherwise. */
+@keyframes flowdo-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.flowdo-loader {
+  animation: flowdo-appear 200ms ease-out 300ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flowdo-loader {
+    animation: flowdo-appear 1ms linear 300ms both;
+  }
+}

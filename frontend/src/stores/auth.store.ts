@@ -1,6 +1,7 @@
 import { clearPostLoginRedirect } from '@/lib/post-login-redirect';
 import type { User } from '@/services/auth/auth.type';
 import { createClearable } from '@/utils/clear-store';
+import { encryptedStorage } from '@/utils/encrypted-storage';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 interface UserStoreInterface {
@@ -44,7 +45,7 @@ export const useAuthStore = createClearable(['auth', 'all'])(
     }),
     {
       name: 'flowdo-auth',
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => encryptedStorage),
       partialize: (state) => ({
         user: state.user,
         activeWorkspaceId: state.activeWorkspaceId,

@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { DotLottieReact } from '@lottiefiles/dotlottie-react';
+import { LottieLazyImage } from '@/utils/lazy-load-dotlottie';
 import {
   ArrowLeft,
   Copy,
@@ -123,11 +123,10 @@ const ErrorBoundary = () => {
       <div className="animate-in fade-in slide-in-from-bottom-3 w-full max-w-2xl space-y-4 duration-500">
         {/* Animation */}
         <div className="relative mx-auto">
-          <DotLottieReact
+          <LottieLazyImage
             src="https://lottie.host/7aab407e-b75f-4960-ad28-a852becbc6dd/NUFQXxqW1f.lottie"
-            loop
-            autoplay
-            className="mx-auto h-[300px] w-[350px]"
+            containerClassName="h-[300px] w-[350px]"
+            skeletonClassName="m-auto h-48 w-48 rounded-xl"
           />
         </div>
 

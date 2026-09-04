@@ -1,7 +1,9 @@
 import AuthLayout from '@/components/layouts/auth-layout';
-import SignIn from '@/pages/auth/sign-in';
-import SignUp from '@/pages/auth/sign-up';
+import { lazy } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
+
+const SignIn = lazy(() => import('@/pages/auth/sign-in'));
+const SignUp = lazy(() => import('@/pages/auth/sign-up'));
 
 export const authRoutes: RouteObject[] = [
   {

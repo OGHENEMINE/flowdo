@@ -1,8 +1,5 @@
 import type { FetchTasksParams } from './task.type';
 
-// Tasks hang off the workspace, not the project. Task.workspaceId is required in
-// the schema while Task.projectId is nullable, so a task can exist without a
-// project and the project is a query filter rather than a path segment.
 const TASK_BASE_URL = (workspaceId: string) =>
   `/workspaces/${workspaceId}/tasks`;
 

@@ -1,9 +1,11 @@
 import AppLayout from '../components/layouts/app-layout';
-import ErrorBoundary from '../pages/error-boundary';
-import NotFound from '../pages/not-found';
 import { authRoutes } from './auth.route';
 import { dashboardRoutes } from './dashboard.route';
+import { lazy } from 'react';
 import { createBrowserRouter } from 'react-router';
+
+const ErrorBoundary = lazy(() => import('../pages/error-boundary'));
+const NotFound = lazy(() => import('../pages/not-found'));
 
 export const router = createBrowserRouter([
   {

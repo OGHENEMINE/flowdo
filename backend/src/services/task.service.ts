@@ -24,7 +24,7 @@ const taskSelect = {
   projectId: true,
   workspaceId: true,
   createdAt: true,
-   updatedAt: true,
+  updatedAt: true,
   assignee: { select: { id: true, firstname: true, lastname: true } },
   project: { select: { id: true, name: true } },
 } satisfies Prisma.TaskSelect;
@@ -67,6 +67,16 @@ export const fetchTasksService = async ({
   if (!membership) throw new ForbiddenError("No workspace access");
 
   if (projectId) {
+    const project = await prisma.project.findUnique({
+      where: {
+        id: projectId,
+        workspaceId,
+      },
+      select: { id: true },
+    });
+
+    if (!project) throw new NotFoundError("Project not found");
+
     const projectMembership = await prisma.projectMember.findUnique({
       where: {
         projectId_userId: {
@@ -78,17 +88,16 @@ export const fetchTasksService = async ({
     });
 
     if (!projectMembership) throw new ForbiddenError("No project access");
-
-    const project = await prisma.project.findUnique({
-      where: {
-        id: projectId,
-        workspaceId,
-      },
-      select: { id: true },
-    });
-
-    if (!project) throw new NotFoundError("Project not found");
   }
+
+  const projectScope: Prisma.TaskWhereInput = projectId
+    ? { projectId }
+    : {
+        OR: [
+          { projectId: null },
+          { project: { members: { some: { userId } } } },
+        ],
+      };
 
   const where: Prisma.TaskWhereInput = {
     workspaceId,
@@ -106,14 +115,7 @@ export const fetchTasksService = async ({
           ],
         }
       : {}),
-    ...(projectId
-      ? { projectId }
-      : {
-          OR: [
-            { projectId: null },
-            { project: { members: { some: { userId } } } },
-          ],
-        }),
+    ...projectScope,
   };
 
   const pageSize = limit ?? TASK_VIEW_LIMITS[view];
@@ -121,7 +123,7 @@ export const fetchTasksService = async ({
   if (view === "kanban") {
     const cursorTask = cursor
       ? await prisma.task.findFirst({
-          where: { id: cursor, workspaceId },
+          where: { id: cursor, workspaceId, ...projectScope },
           select: { position: true },
         })
       : null;
@@ -225,6 +227,16 @@ export const createTaskService = async ({
   if (!membership) throw new ForbiddenError("No workspace access");
 
   if (projectId) {
+    const project = await prisma.project.findUnique({
+      where: {
+        id: projectId,
+        workspaceId,
+      },
+      select: { id: true },
+    });
+
+    if (!project) throw new NotFoundError("Project not found");
+
     const projectMembership = await prisma.projectMember.findUnique({
       where: {
         projectId_userId: {
@@ -236,28 +248,20 @@ export const createTaskService = async ({
     });
 
     if (!projectMembership) throw new ForbiddenError("No project access");
-
-    const project = await prisma.project.findUnique({
-      where: {
-        id: projectId,
-        workspaceId,
-      },
-      select: { id: true },
-    });
-
-    if (!project) throw new NotFoundError("Project not found");
   }
 
   if (assigneeId) {
-    const assigneeWorkspaceMembership = await prisma.workspaceMember.findUnique({
-      where: {
-        workspaceId_userId: {
-          workspaceId,
-          userId: assigneeId,
+    const assigneeWorkspaceMembership = await prisma.workspaceMember.findUnique(
+      {
+        where: {
+          workspaceId_userId: {
+            workspaceId,
+            userId: assigneeId,
+          },
         },
+        select: { id: true },
       },
-      select: { id: true },
-    });
+    );
 
     if (!assigneeWorkspaceMembership)
       throw new BadRequestError("Assignee is not a member of this workspace");
@@ -334,8 +338,6 @@ export const updateTaskService = async ({
 
   if (!membership) throw new ForbiddenError("No workspace access");
 
-  // status rides along on the lookup the permission checks already need, so
-  // knowing what the task was before this patch costs no extra round trip.
   const task = await prisma.task.findFirst({
     where: { id: taskId, workspaceId },
     select: { id: true, projectId: true, status: true },
@@ -343,8 +345,6 @@ export const updateTaskService = async ({
 
   if (!task) throw new NotFoundError("Task not found");
 
-  // Writing to a project's task needs the same membership reading it does,
-  // otherwise a workspace member could drag cards on a board they cannot open.
   if (task.projectId) {
     const projectMembership = await prisma.projectMember.findUnique({
       where: {
@@ -359,19 +359,18 @@ export const updateTaskService = async ({
     if (!projectMembership) throw new ForbiddenError("No project access");
   }
 
-  // Only when an assignee is actually being set. Explicitly compared against
-  // null so that clearing the assignee skips the check rather than looking up a
-  // membership for nobody.
   if (data.assigneeId) {
-    const assigneeWorkspaceMembership = await prisma.workspaceMember.findUnique({
-      where: {
-        workspaceId_userId: {
-          workspaceId,
-          userId: data.assigneeId,
+    const assigneeWorkspaceMembership = await prisma.workspaceMember.findUnique(
+      {
+        where: {
+          workspaceId_userId: {
+            workspaceId,
+            userId: data.assigneeId,
+          },
         },
+        select: { id: true },
       },
-      select: { id: true },
-    });
+    );
 
     if (!assigneeWorkspaceMembership)
       throw new BadRequestError("Assignee is not a member of this workspace");
@@ -392,31 +391,17 @@ export const updateTaskService = async ({
     }
   }
 
-  // completedAt is the one field the client never sends: it is derived here
-  // from the status transition, so the analytics read can trust it.
-  //
-  // The guard is the whole point. Only a real change of status touches the
-  // date, which is what keeps renaming a finished task — or moving it between
-  // two non-done columns — from reporting it as completed all over again. An
-  // absent status, or one equal to what is already stored, leaves the key off
-  // `data` entirely, and Prisma reads an absent key as "unchanged".
   const isStatusChanging =
     data.status !== undefined && data.status !== task.status;
 
   const completedAt = isStatusChanging
     ? data.status === "done"
       ? { completedAt: new Date() }
-      : // Leaving done clears it, so a task finished by mistake and dragged
-        // back out stops counting towards the day it was dropped on.
-        task.status === "done"
+      : task.status === "done"
         ? { completedAt: null }
         : {}
     : {};
 
-  // The rest of `data` is passed straight through: the validator has already
-  // reduced it to known keys, and Prisma reads an absent key as "unchanged"
-  // and an explicit null as "set null" — the same two meanings the request
-  // carries.
   const updated = await prisma.task.update({
     where: { id: taskId },
     data: { ...data, ...completedAt },

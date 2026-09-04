@@ -517,7 +517,7 @@ export function DataTable<T extends object>({
                   >
                     <div className="flex h-full w-full items-center justify-center">
                       <EmptyState
-                        animationData={emptyStateImage}
+                        src={emptyStateImage}
                         title={emptyStateTitle}
                         subtitle={emptyStateSubtitle}
                       />
@@ -642,7 +642,7 @@ export function DataTable<T extends object>({
           ) : (
             <div className="flex h-40 items-center justify-center">
               <EmptyState
-                animationData={emptyStateImage}
+                src={emptyStateImage}
                 title={emptyStateTitle}
                 subtitle={emptyStateSubtitle}
               />

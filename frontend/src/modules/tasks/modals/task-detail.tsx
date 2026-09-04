@@ -171,12 +171,6 @@ const TaskDetailModal = ({
   };
 
   const handleOpenChange = (next: boolean) => {
-    if (!next && hasChanges && !isPending) {
-      const discard = window.confirm(
-        'Discard your unsaved changes to this task?'
-      );
-      if (!discard) return;
-    }
     onOpenChange(next);
   };
 
