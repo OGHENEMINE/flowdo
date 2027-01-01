@@ -1,28 +1,28 @@
-import FormInput from "@/components/form/form-input";
-import LoadingButton from "@/components/loading-button";
-import { Button } from "@/components/ui/button";
+import FormInput from '@/components/form/form-input';
+import LoadingButton from '@/components/loading-button';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
   ProfileSchema,
   type ProfileSchemaType,
-} from "@/schema/settings/profile";
-import { useUpdateProfile } from "@/services/auth/auth.query";
-import { useAuthStore } from "@/stores/auth.store";
-import { zodResolver } from "@hookform/resolvers/zod";
+} from '@/schema/settings/profile';
+import { useUpdateProfile } from '@/services/auth/auth.query';
+import { useAuthStore } from '@/stores/auth.store';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Trash } from 'iconsax-reactjs';
 import {
   CheckCircle2,
   MailIcon,
   ShieldCheckIcon,
-  Trash2,
   User2Icon,
-} from "lucide-react";
-import { Controller, useForm } from "react-hook-form";
+} from 'lucide-react';
+import { Controller, useForm } from 'react-hook-form';
 
 const Profile = () => {
   const user = useAuthStore((state) => state.user);
@@ -32,10 +32,10 @@ const Profile = () => {
     reset,
     formState: { errors, isDirty },
   } = useForm<ProfileSchemaType>({
-    mode: "onChange",
+    mode: 'onChange',
     defaultValues: {
-      firstname: user?.firstname ?? "",
-      lastname: user?.lastname ?? "",
+      firstname: user?.firstname ?? '',
+      lastname: user?.lastname ?? '',
     },
     resolver: zodResolver(ProfileSchema),
   });
@@ -50,7 +50,7 @@ const Profile = () => {
 
   return (
     <div className="w-full max-w-2xl space-y-5">
-      <Card className="bg-card border-slate-200/70 dark:border-neutral-800 shadow-none">
+      <Card className="bg-card border-slate-200/70 shadow-none dark:border-neutral-800">
         <CardHeader>
           <CardTitle>Personal Information</CardTitle>
           <CardDescription>
@@ -94,7 +94,7 @@ const Profile = () => {
               />
             </div>
 
-            <div className="flex gap-2 pt-3 border-t border-t-muted">
+            <div className="border-t-muted flex gap-2 border-t pt-3">
               <Button
                 type="button"
                 variant="outline"
@@ -102,16 +102,16 @@ const Profile = () => {
                 onClick={() => reset()}
                 className="gap-2"
               >
-                <Trash2 size={16} aria-hidden="true" />
-                Discard
+                <Trash aria-hidden="true" size={24} className="-mt-1" />
+                Discard changes
               </Button>
               <LoadingButton
                 type="submit"
                 isLoading={profileIsUpdating}
                 loadingText="Saving change"
                 disabled={!isDirty}
-                icon={<CheckCircle2 size={16} aria-hidden="true" />}
-                className="text-white cursor-pointer"
+                icon={<CheckCircle2 size={24} className="-mt-1" />}
+                className="flex cursor-pointer gap-2 text-white"
               >
                 Save Changes
               </LoadingButton>
@@ -120,7 +120,7 @@ const Profile = () => {
         </CardContent>
       </Card>
 
-      <Card className="gap-4 bg-card border-slate-200/70 dark:border-neutral-800 shadow-none">
+      <Card className="bg-card gap-4 border-slate-200/70 shadow-none dark:border-neutral-800">
         <CardHeader>
           <CardTitle>Email Address</CardTitle>
           <CardDescription>
@@ -129,21 +129,21 @@ const Profile = () => {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-lg border border-slate-200/70 bg-card p-4 dark:border-neutral-800">
+          <div className="bg-card flex flex-col justify-between gap-4 rounded-lg border border-slate-200/70 p-4 sm:flex-row sm:items-center dark:border-neutral-800">
             <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10 text-primary">
+              <div className="bg-primary/10 text-primary flex h-10 w-10 items-center justify-center rounded-full">
                 <MailIcon size={20} aria-hidden="true" />
               </div>
               <div>
-                <p className="font-medium text-sm">
-                  {user?.email ?? "No email provided"}
+                <p className="text-sm font-medium">
+                  {user?.email ?? 'No email provided'}
                 </p>
-                <div className="flex items-center gap-1.5 mt-1">
+                <div className="mt-1 flex items-center gap-1.5">
                   <ShieldCheckIcon
-                    className="text-green-600 size-4"
+                    className="size-4 text-green-600"
                     aria-hidden="true"
                   />
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-muted-foreground text-xs">
                     Verified and active
                   </span>
                 </div>
@@ -151,7 +151,7 @@ const Profile = () => {
             </div>
             <Button
               variant="secondary"
-              className="cursor-pointer w-full sm:w-auto"
+              className="w-full cursor-pointer sm:w-auto"
             >
               Change Email
             </Button>

@@ -1,5 +1,4 @@
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { useAuthStore } from '@/stores/auth.store';
 import type {
   AccentColorPreference,
   DashboardWidgetId,
@@ -7,9 +6,10 @@ import type {
   LandingPagePreference,
   Preferences,
   TimeFormatPreference,
-} from "@/types/preference.type";
-import { useAuthStore } from "@/stores/auth.store";
-import type { AxiosResponse } from "axios";
+} from '@/types/preference.type';
+import type { AxiosResponse } from 'axios';
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
 
 export type {
   AccentColorPreference,
@@ -28,9 +28,9 @@ export const formatTime = (time: number) => {
   const hours = Math.floor(time / 3600);
   const minutes = Math.floor((time % 3600) / 60);
   const seconds = time % 60;
-  return `${hours.toString().padStart(2, "0")}:${minutes
+  return `${hours.toString().padStart(2, '0')}:${minutes
     .toString()
-    .padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+    .padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 };
 
 type AccentTokenSet = {
@@ -41,35 +41,38 @@ type AccentTokenSet = {
   sidebarPrimaryForeground: string;
 };
 
-const accentTokens: Record<Exclude<AccentColorPreference, "custom">, AccentTokenSet | null> = {
+const accentTokens: Record<
+  Exclude<AccentColorPreference, 'custom'>,
+  AccentTokenSet | null
+> = {
   default: null,
   blue: {
-    primary: "oklch(0.58 0.214 259.815)",
-    primaryForeground: "oklch(0.985 0 0)",
-    ring: "oklch(0.58 0.214 259.815)",
-    sidebarPrimary: "oklch(0.58 0.214 259.815)",
-    sidebarPrimaryForeground: "oklch(0.985 0 0)",
+    primary: 'oklch(0.58 0.214 259.815)',
+    primaryForeground: 'oklch(0.985 0 0)',
+    ring: 'oklch(0.58 0.214 259.815)',
+    sidebarPrimary: 'oklch(0.58 0.214 259.815)',
+    sidebarPrimaryForeground: 'oklch(0.985 0 0)',
   },
   emerald: {
-    primary: "oklch(0.696 0.17 162.48)",
-    primaryForeground: "oklch(0.145 0 0)",
-    ring: "oklch(0.696 0.17 162.48)",
-    sidebarPrimary: "oklch(0.696 0.17 162.48)",
-    sidebarPrimaryForeground: "oklch(0.145 0 0)",
+    primary: 'oklch(0.696 0.17 162.48)',
+    primaryForeground: 'oklch(0.145 0 0)',
+    ring: 'oklch(0.696 0.17 162.48)',
+    sidebarPrimary: 'oklch(0.696 0.17 162.48)',
+    sidebarPrimaryForeground: 'oklch(0.145 0 0)',
   },
   orange: {
-    primary: "oklch(0.646 0.222 41.116)",
-    primaryForeground: "oklch(0.145 0 0)",
-    ring: "oklch(0.646 0.222 41.116)",
-    sidebarPrimary: "oklch(0.646 0.222 41.116)",
-    sidebarPrimaryForeground: "oklch(0.145 0 0)",
+    primary: 'oklch(0.646 0.222 41.116)',
+    primaryForeground: 'oklch(0.145 0 0)',
+    ring: 'oklch(0.646 0.222 41.116)',
+    sidebarPrimary: 'oklch(0.646 0.222 41.116)',
+    sidebarPrimaryForeground: 'oklch(0.145 0 0)',
   },
   red: {
-    primary: "oklch(0.646 0.222 41.116)",
-    primaryForeground: "oklch(0.985 0 0)",
-    ring: "oklch(0.646 0.222 41.116)",
-    sidebarPrimary: "oklch(0.646 0.222 41.116)",
-    sidebarPrimaryForeground: "oklch(0.985 0 0)",
+    primary: 'oklch(0.646 0.222 41.116)',
+    primaryForeground: 'oklch(0.985 0 0)',
+    ring: 'oklch(0.646 0.222 41.116)',
+    sidebarPrimary: 'oklch(0.646 0.222 41.116)',
+    sidebarPrimaryForeground: 'oklch(0.985 0 0)',
   },
 };
 
@@ -96,58 +99,61 @@ function getReadableForeground(hex: string) {
   const sr = r / 255;
   const sg = g / 255;
   const sb = b / 255;
-  const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const toLinear = (c: number) =>
+    c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   const rl = toLinear(sr);
   const gl = toLinear(sg);
   const bl = toLinear(sb);
   const luminance = 0.2126 * rl + 0.7152 * gl + 0.0722 * bl;
-  return luminance > 0.5 ? "#000000" : "#ffffff";
+  return luminance > 0.5 ? '#000000' : '#ffffff';
 }
 
 export const applyAccentColor = (
   accentColor: AccentColorPreference,
   customAccentColor?: string
 ) => {
-  if (typeof document === "undefined") return;
+  if (typeof document === 'undefined') return;
 
   const root = document.documentElement;
-  const tokens = accentColor === "custom" ? null : accentTokens[accentColor];
+  const tokens = accentColor === 'custom' ? null : accentTokens[accentColor];
 
-  if (accentColor === "custom") {
-    const normalized = customAccentColor ? normalizeHexColor(customAccentColor) : null;
+  if (accentColor === 'custom') {
+    const normalized = customAccentColor
+      ? normalizeHexColor(customAccentColor)
+      : null;
     if (!normalized) {
-      root.style.removeProperty("--primary");
-      root.style.removeProperty("--primary-foreground");
-      root.style.removeProperty("--ring");
-      root.style.removeProperty("--sidebar-primary");
-      root.style.removeProperty("--sidebar-primary-foreground");
+      root.style.removeProperty('--primary');
+      root.style.removeProperty('--primary-foreground');
+      root.style.removeProperty('--ring');
+      root.style.removeProperty('--sidebar-primary');
+      root.style.removeProperty('--sidebar-primary-foreground');
       return;
     }
 
     const foreground = getReadableForeground(normalized);
-    root.style.setProperty("--primary", normalized);
-    root.style.setProperty("--primary-foreground", foreground);
-    root.style.setProperty("--ring", normalized);
-    root.style.setProperty("--sidebar-primary", normalized);
-    root.style.setProperty("--sidebar-primary-foreground", foreground);
+    root.style.setProperty('--primary', normalized);
+    root.style.setProperty('--primary-foreground', foreground);
+    root.style.setProperty('--ring', normalized);
+    root.style.setProperty('--sidebar-primary', normalized);
+    root.style.setProperty('--sidebar-primary-foreground', foreground);
     return;
   }
 
   if (!tokens) {
-    root.style.removeProperty("--primary");
-    root.style.removeProperty("--primary-foreground");
-    root.style.removeProperty("--ring");
-    root.style.removeProperty("--sidebar-primary");
-    root.style.removeProperty("--sidebar-primary-foreground");
+    root.style.removeProperty('--primary');
+    root.style.removeProperty('--primary-foreground');
+    root.style.removeProperty('--ring');
+    root.style.removeProperty('--sidebar-primary');
+    root.style.removeProperty('--sidebar-primary-foreground');
     return;
   }
 
-  root.style.setProperty("--primary", tokens.primary);
-  root.style.setProperty("--primary-foreground", tokens.primaryForeground);
-  root.style.setProperty("--ring", tokens.ring);
-  root.style.setProperty("--sidebar-primary", tokens.sidebarPrimary);
+  root.style.setProperty('--primary', tokens.primary);
+  root.style.setProperty('--primary-foreground', tokens.primaryForeground);
+  root.style.setProperty('--ring', tokens.ring);
+  root.style.setProperty('--sidebar-primary', tokens.sidebarPrimary);
   root.style.setProperty(
-    "--sidebar-primary-foreground",
+    '--sidebar-primary-foreground',
     tokens.sidebarPrimaryForeground
   );
 };
@@ -184,4 +190,3 @@ export const extractAndStoreAccessToken = (
 // getRedirectUrl() lived here and derived the post-login landing route from
 // document.referrer. See lib/post-login-redirect.ts for why that was wrong and
 // what replaced it.
-

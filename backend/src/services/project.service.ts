@@ -15,10 +15,6 @@ const PROJECT_CREATE_ROLES: WorkspaceRole[] = [
   WorkspaceRole.admin,
 ];
 
-// The shape projectDTO consumes for a single created project. The list endpoint
-// deliberately does not share this: it needs task counts aggregated across a
-// join, which _count cannot express (Prisma allows only one count per relation,
-// so a total and a filtered total of the same relation are impossible together).
 const projectSelect = {
   id: true,
   name: true,
@@ -31,17 +27,11 @@ const projectSelect = {
   _count: { select: { members: true } },
 } satisfies Prisma.ProjectSelect;
 
-// Detail answers with the same fields a list row does, so it needs the task
-// total next to the member count. The done subtotal cannot join them: _count
-// keys by relation, so a filtered tasks entry would collide with this one.
 const projectDetailSelect = {
   ...projectSelect,
   _count: { select: { members: true, tasks: true } },
 } satisfies Prisma.ProjectSelect;
 
-// Both counts appear twice — once in the SELECT list, once in the progress sort
-// expression — so they are defined once here and interpolated. Prisma splices a
-// nested Prisma.Sql in as SQL rather than binding it as a parameter.
 const TOTAL_TASKS = Prisma.sql`COUNT(DISTINCT t."id")`;
 const DONE_TASKS = Prisma.sql`COUNT(DISTINCT t."id") FILTER (WHERE t."status" = 'done'::"TaskStatus")`;
 
@@ -69,16 +59,13 @@ export type GetProjectsInput = {
   sortOrder: "asc" | "desc";
 };
 
-
 const PROJECT_SORT_COLUMNS: Record<ProjectSortField, Prisma.Sql> = {
   name: Prisma.sql`p."name"`,
   status: Prisma.sql`p."status"`,
   timeSpent: Prisma.sql`p."timeSpent"`,
   createdAt: Prisma.sql`p."createdAt"`,
   dueDate: Prisma.sql`p."dueDate"`,
-  // NULLIF makes a project with no tasks sort as NULL rather than as 0%: it is
-  // unstarted, not least-progressed, and NULLS LAST then keeps it out of the
-  // way in both directions — the same treatment undated projects get.
+  totalTasks: TOTAL_TASKS,
   progress: Prisma.sql`${DONE_TASKS}::numeric / NULLIF(${TOTAL_TASKS}, 0)`,
 };
 
@@ -86,12 +73,7 @@ const buildProjectOrderBy = (
   sortBy: ProjectSortField,
   sortOrder: "asc" | "desc",
 ): Prisma.Sql => {
-  // uuid v7 ids are time-ordered, so this is a stable tiebreaker. Without it,
-  // rows that tie on the sort field can reshuffle between pages, so offset
-  // paging silently skips and duplicates. Progress makes that far more likely
-  // than the other fields do, since whole workspaces sit at 0% or 100%.
   const direction = sortOrder === "asc" ? Prisma.sql`ASC` : Prisma.sql`DESC`;
-
   return Prisma.sql`ORDER BY ${PROJECT_SORT_COLUMNS[sortBy]} ${direction} NULLS LAST, p."id" DESC`;
 };
 
@@ -104,9 +86,6 @@ export const fetchProjectsService = async ({
   sortBy,
   sortOrder,
 }: GetProjectsInput) => {
-  // Same gate as create, except every role may read: membership alone
-  // authorizes, and it fails identically whether the workspace is missing or
-  // the caller simply is not in it.
   const membership = await prisma.workspaceMember.findUnique({
     where: {
       workspaceId_userId: {
@@ -119,20 +98,9 @@ export const fetchProjectsService = async ({
 
   if (!membership) throw new ForbiddenError("No workspace access");
 
-  // Belonging to the workspace is not belonging to the project, so the list is
-  // narrowed to the projects the caller is a member of. Detail enforces the same
-  // rule by refusing; a list expresses it as a filter instead, answering with
-  // what is visible rather than 403-ing over projects it would never name.
-  // workspaceId stays constrained alongside it, so a caller can never page
-  // through projects belonging to a workspace they are not a member of.
   const where: Prisma.ProjectWhereInput = {
     workspaceId,
     members: { some: { userId } },
-    // Mirrors the ILIKE fragment in the raw query below. count and the rows come
-    // from two separate statements, so the search predicate has to be applied to
-    // both or total stops matching the page it describes. Only one OR key here,
-    // so spreading it in is safe — unlike the task where, this object has no
-    // other OR. Empty string is no filter.
     ...(search
       ? {
           OR: [
@@ -143,27 +111,10 @@ export const fetchProjectsService = async ({
       : {}),
   };
 
-  // Case-insensitive substring over name/description, spliced in only when a
-  // term was given so an empty search adds no predicate. The pattern is bound,
-  // not interpolated, so a term containing % or _ is passed as data — those act
-  // as ILIKE wildcards (the same behaviour the task query's `contains` has),
-  // never as SQL. Kept in sync with the `where` above by construction.
   const searchFilter = search
     ? Prisma.sql`AND (p."name" ILIKE ${`%${search}%`} OR p."description" ILIKE ${`%${search}%`})`
     : Prisma.empty;
 
-  // Raw SQL rather than findMany because progress is an aggregate the database
-  // has to compute before ORDER BY runs. The two LEFT JOINs each multiply rows,
-  // so every count is DISTINCT; ::int keeps them out of bigint, which the pg
-  // adapter would otherwise hand back. The composed fragment is passed as one
-  // argument so the whole statement is parameterised in a single step.
-  //
-  // Membership is an EXISTS rather than a userId condition on the pm join
-  // because pm feeds the member count: narrowing it to the caller would report
-  // every project as having exactly one member. EXISTS also adds no rows to
-  // GROUP BY. It has to mirror the `where` above — the count and the rows come
-  // from separate queries, so if the two rules drift, total stops matching the
-  // page it describes.
   const listProjects = Prisma.sql`
     SELECT
       p."id",
@@ -193,8 +144,6 @@ export const fetchProjectsService = async ({
     LIMIT ${limit} OFFSET ${(page - 1) * limit}
   `;
 
-  // One transaction so the count and the rows come from the same snapshot,
-  // otherwise a concurrent insert makes total disagree with the page contents.
   const [total, projects] = await prisma.$transaction([
     prisma.project.count({ where }),
     prisma.$queryRaw<projectListRow[]>(listProjects),

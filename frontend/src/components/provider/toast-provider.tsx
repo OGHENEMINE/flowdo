@@ -1,5 +1,5 @@
-import { useTheme } from "@/hooks/use-theme";
-import { Toaster } from "../ui/sonner";
+import { Toaster } from '../ui/sonner';
+import { useTheme } from '@/hooks/use-theme';
 
 const ToastProvider = () => {
   const { theme } = useTheme();

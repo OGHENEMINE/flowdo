@@ -2,7 +2,7 @@ import {
   create as _create,
   type StateCreator,
   type StoreMutatorIdentifier,
-} from "zustand";
+} from 'zustand';
 
 /**
  * Represents the different store categories that can be used within the application.
@@ -14,7 +14,7 @@ import {
  *
  * **NB:** Feel free to add your own custom categories here
  */
-type Category = "all" | "theme" | "auth";
+type Category = 'all' | 'theme' | 'auth';
 // | 'oauth'
 // | 'notification'
 // | 'sidebar'
@@ -41,7 +41,7 @@ const storeResetFns = new Map<Category, Set<() => void>>();
 export const createClearable =
   (categories: Category[]) =>
   <T, Mos extends [StoreMutatorIdentifier, unknown][] = []>(
-    f: StateCreator<T, [], Mos>,
+    f: StateCreator<T, [], Mos>
   ) => {
     const store = _create<T, Mos>(f);
     const initialState = store.getState();

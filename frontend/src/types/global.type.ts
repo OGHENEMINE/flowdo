@@ -1,7 +1,7 @@
-import type { AxiosError } from "axios";
+import type { AxiosError } from 'axios';
 
 interface ApiErrorResponse {
-  status: "fail" | "error";
+  status: 'fail' | 'error';
   message: string;
   stack?: string;
 }

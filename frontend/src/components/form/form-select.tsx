@@ -1,18 +1,24 @@
-import { useMemo, useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
-
-import { cn } from "@/lib/utils";
-import { Button } from "../ui/button";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../ui/command";
-import { Field, FieldLabel } from "../ui/field";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { Button } from '../ui/button';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '../ui/command';
+import { Field, FieldLabel } from '../ui/field';
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../ui/select";
+} from '../ui/select';
+import { cn } from '@/lib/utils';
+import { Check, ChevronDown } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 interface Option {
   label: string;
@@ -25,7 +31,7 @@ interface FormSelectProps {
   value?: string;
   onValueChange: (value: string) => void;
   placeholder?: string;
-  type?: "mini" | "full";
+  type?: 'mini' | 'full';
   required?: boolean;
   className?: string;
 }
@@ -35,8 +41,8 @@ const FormSelect = ({
   options,
   value,
   onValueChange,
-  placeholder = "Select an option",
-  type = "mini",
+  placeholder = 'Select an option',
+  type = 'mini',
   required = false,
   className,
 }: FormSelectProps) => {
@@ -48,7 +54,7 @@ const FormSelect = ({
 
   const renderMini = () => (
     <Select value={value} onValueChange={onValueChange}>
-      <SelectTrigger className={cn("w-full", className)}>
+      <SelectTrigger className={cn('w-full', className)}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
@@ -69,11 +75,11 @@ const FormSelect = ({
           role="combobox"
           aria-expanded={open}
           className={cn(
-            "w-full justify-between font-normal bg-transparent dark:bg-input/30",
-            className,
+            'dark:bg-input/30 w-full justify-between bg-transparent font-normal',
+            className
           )}
         >
-          <span className={cn(!selectedOption && "text-muted-foreground")}>
+          <span className={cn(!selectedOption && 'text-muted-foreground')}>
             {selectedOption ? selectedOption.label : placeholder}
           </span>
           <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -99,8 +105,8 @@ const FormSelect = ({
                 >
                   <Check
                     className={cn(
-                      "mr-2 h-4 w-4",
-                      value === option.value ? "opacity-100" : "opacity-0",
+                      'mr-2 h-4 w-4',
+                      value === option.value ? 'opacity-100' : 'opacity-0'
                     )}
                   />
                   {option.label}
@@ -119,13 +125,14 @@ const FormSelect = ({
     // field in a row sat 8px lower than its neighbour.
     <Field className="gap-1!">
       <FieldLabel
-        className={cn("text-sm font-medium relative", {
-          "after:absolute after:content-['*'] after:top-0! -right-2.5": required,
+        className={cn('relative text-sm font-medium', {
+          "-right-2.5 after:absolute after:top-0! after:content-['*']":
+            required,
         })}
       >
         {label}
       </FieldLabel>
-      {type === "mini" ? renderMini() : renderFull()}
+      {type === 'mini' ? renderMini() : renderFull()}
     </Field>
   );
 };

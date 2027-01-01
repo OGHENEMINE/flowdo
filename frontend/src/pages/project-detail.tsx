@@ -1,9 +1,9 @@
-import { ReusableTabs } from "@/components/reusable-tabs";
-import KanbanView from "@/modules/projects/kanban-view";
-import ListView from "@/modules/projects/list-view";
-import ProjectHeader from "@/modules/projects/project-header";
-import type { RowSelectionState } from "@tanstack/react-table";
-import { useState } from "react";
+import { ReusableTabs } from '@/components/reusable-tabs';
+import KanbanView from '@/modules/projects/kanban-view';
+import ListView from '@/modules/projects/list-view';
+import ProjectHeader from '@/modules/projects/project-header';
+import type { RowSelectionState } from '@tanstack/react-table';
+import { useState } from 'react';
 
 const ProjectDetail = () => {
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
@@ -12,32 +12,32 @@ const ProjectDetail = () => {
 
   const tabs = [
     {
-      value: "kanban",
-      label: "Kanban",
+      value: 'kanban',
+      label: 'Kanban',
       content: <KanbanView />,
-      contentProps: { className: "min-h-0 flex flex-col" },
+      contentProps: { className: 'min-h-0 flex flex-col' },
     },
     {
-      value: "list",
-      label: "List",
+      value: 'list',
+      label: 'List',
       content: (
         <ListView
           rowSelection={rowSelection}
           onRowSelectionChange={setRowSelection}
         />
       ),
-      contentProps: { className: "min-h-0 flex flex-col" },
+      contentProps: { className: 'min-h-0 flex flex-col' },
     },
   ] as const;
 
   return (
-    <div className="flex flex-col h-full min-h-0">
+    <div className="flex h-full min-h-0 flex-col">
       <ReusableTabs
         tabs={tabs}
         defaultValue="kanban"
         paramName="view"
         showTabsList={false}
-        className="flex-1 flex flex-col min-h-0"
+        className="flex min-h-0 flex-1 flex-col"
       >
         <div className="shrink-0">
           <ProjectHeader

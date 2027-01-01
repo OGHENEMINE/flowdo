@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState } from 'react';
 
 /**
  * An element's content box, measured and kept current.
@@ -28,7 +28,7 @@ export const useElementSize = <T extends HTMLElement = HTMLDivElement>() => {
       setSize((previous) =>
         previous.width === width && previous.height === height
           ? previous
-          : { width, height },
+          : { width, height }
       );
     });
     observer.current.observe(element);

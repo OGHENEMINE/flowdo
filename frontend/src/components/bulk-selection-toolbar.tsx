@@ -1,5 +1,4 @@
-import type React from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,10 +6,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
-import { CloseCircle, Trash } from "iconsax-reactjs";
-import { MoreVertical } from "lucide-react";
+} from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
+import { CloseCircle, Trash } from 'iconsax-reactjs';
+import { MoreVertical } from 'lucide-react';
+import type React from 'react';
 
 /**
  * A single non-destructive bulk action shown in the toolbar's actions
@@ -39,7 +39,7 @@ export interface BulkSelectionToolbarProps {
   /** Label for the destructive Delete item. Defaults to "Delete all". */
   deleteLabel?: string;
   /** Visual variant for the Clear button. Defaults to "ghost". */
-  clearVariant?: React.ComponentProps<typeof Button>["variant"];
+  clearVariant?: React.ComponentProps<typeof Button>['variant'];
   /** Extra classes for the toolbar container. */
   className?: string;
 }
@@ -56,8 +56,8 @@ export function BulkSelectionToolbar({
   onClear,
   actions = [],
   onDelete,
-  deleteLabel = "Delete all",
-  clearVariant = "ghost",
+  deleteLabel = 'Delete all',
+  clearVariant = 'ghost',
   className,
 }: BulkSelectionToolbarProps) {
   if (selectedCount <= 0) return null;
@@ -65,17 +65,17 @@ export function BulkSelectionToolbar({
   const hasMenu = actions.length > 0 || Boolean(onDelete);
 
   return (
-    <div className={cn("flex items-center gap-1", className)}>
+    <div className={cn('flex items-center gap-1', className)}>
       <span className="text-sm font-medium whitespace-nowrap">
-        {`${selectedCount} ${selectedCount === 1 ? "row" : "rows"} selected`}
+        {`${selectedCount} ${selectedCount === 1 ? 'row' : 'rows'} selected`}
       </span>
-      <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
+      <span aria-hidden="true" className="bg-border mx-1 h-5 w-px" />
       <Button
         type="button"
         variant={clearVariant}
         size="sm"
         onClick={onClear}
-        className="gap-1.5 cursor-pointer text-muted-foreground hover:bg-primary/10 hover:text-primary"
+        className="text-muted-foreground hover:bg-primary/10 hover:text-primary cursor-pointer gap-1.5"
       >
         <CloseCircle className="size-4" /> Clear
       </Button>
@@ -87,7 +87,7 @@ export function BulkSelectionToolbar({
               variant="ghost"
               size="icon-sm"
               aria-label="Bulk actions"
-              className="cursor-pointer text-muted-foreground hover:bg-primary/10 hover:text-primary"
+              className="text-muted-foreground hover:bg-primary/10 hover:text-primary cursor-pointer"
             >
               <MoreVertical className="size-5" />
             </Button>

@@ -1,25 +1,20 @@
-import { ReusableBadge } from "@/components/reusable-badge";
-import { Button } from "@/components/ui/button";
+import { DueDateCell } from './due-date-cell';
+import { ReusableBadge } from '@/components/reusable-badge';
+import { SortHeader } from '@/components/sort-header';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
-import type { Task } from "@/services/task/task.type";
-import type { ColumnDef } from "@tanstack/react-table";
-import { DueDateCell } from "./due-date-cell";
-import { MoreVertical } from "lucide-react";
-// Maximize3, not Eye. An eye means *watch / subscribe* in this product category
-// (Jira watchers, GitHub watch) and *show-hide* everywhere else; the item opens
-// the task's detail view, which is an expand. Same idea the projects table's
-// View item already renders with Lucide's Fullscreen.
-import { Maximize3, Trash } from "iconsax-reactjs";
+} from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
+import type { Task } from '@/services/task/task.type';
+import type { ColumnDef } from '@tanstack/react-table';
+import { Maximize3, Trash } from 'iconsax-reactjs';
+import { MoreVertical } from 'lucide-react';
 
-// timeSpent is stored as whole seconds. Rendered as h/m so a long-running task
-// doesn't read as a five-digit number.
 const formatTimeSpent = (seconds: number) => {
   if (!seconds) return null;
   const hours = Math.floor(seconds / 3600);
@@ -40,15 +35,15 @@ export const listViewColumns = ({
   onViewTask: (task: Task) => void;
 }): ColumnDef<Task>[] => [
   {
-    accessorKey: "title",
-    header: "Task",
+    accessorKey: 'title',
+    header: ({ column }) => <SortHeader column={column} title="Task" />,
     cell: ({ row }) => {
       return <p className="first-letter:uppercase">{row.original.title}</p>;
     },
   },
   {
-    accessorKey: "status",
-    header: "Status",
+    accessorKey: 'status',
+    header: ({ column }) => <SortHeader column={column} title="Status" />,
     cell: ({ row }) => (
       <ReusableBadge
         status={row.original.status}
@@ -57,18 +52,18 @@ export const listViewColumns = ({
     ),
   },
   {
-    accessorKey: "priority",
-    header: "Priority",
+    accessorKey: 'priority',
+    header: ({ column }) => <SortHeader column={column} title="Priority" />,
     cell: ({ row }) => {
       const priority = row.original.priority;
       if (!priority) return <p className="text-muted-foreground">—</p>;
       return (
         <p
-          className={cn("capitalize", {
-            "text-red-700 dark:text-red-300": priority === "urgent",
-            "text-orange-700 dark:text-orange-300": priority === "high",
-            "text-yellow-700 dark:text-yellow-300": priority === "medium",
-            "text-green-700 dark:text-green-300": priority === "low",
+          className={cn('capitalize', {
+            'text-red-700 dark:text-red-300': priority === 'urgent',
+            'text-orange-700 dark:text-orange-300': priority === 'high',
+            'text-yellow-700 dark:text-yellow-300': priority === 'medium',
+            'text-green-700 dark:text-green-300': priority === 'low',
           })}
         >
           {priority}
@@ -77,13 +72,13 @@ export const listViewColumns = ({
     },
   },
   {
-    accessorKey: "dueDate",
-    header: "Due Date",
+    accessorKey: 'dueDate',
+    header: ({ column }) => <SortHeader column={column} title="Due date" />,
     cell: ({ row }) => <DueDateCell value={row.original.dueDate} />,
   },
   {
-    accessorKey: "assignee",
-    header: "Assignee",
+    accessorKey: 'assignee',
+    header: ({ column }) => <SortHeader column={column} title="Assignee" />,
     cell: ({ row }) => {
       const assignee = row.original.assignee;
       return assignee ? (
@@ -94,7 +89,7 @@ export const listViewColumns = ({
     },
   },
   {
-    accessorKey: "timeSpent",
+    accessorKey: 'timeSpent',
     header: () => <p className="text-center">Time tracker</p>,
     cell: ({ row }) => {
       const timeSpent = formatTimeSpent(row.original.timeSpent);
@@ -106,7 +101,7 @@ export const listViewColumns = ({
     },
   },
   {
-    id: "action",
+    id: 'action',
     size: 20,
     cell: ({ row }) => (
       <DropdownMenu>
@@ -117,7 +112,10 @@ export const listViewColumns = ({
             className="cursor-pointer"
             aria-label={`Open actions for ${row.original.title}`}
           >
-            <MoreVertical className="text-muted-foreground" aria-hidden="true" />
+            <MoreVertical
+              className="text-muted-foreground"
+              aria-hidden="true"
+            />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">

@@ -1,7 +1,6 @@
-import type { ComponentProps, ReactNode } from "react";
-import { Loader2 } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
+import { Loader2 } from 'lucide-react';
+import type { ComponentProps, ReactNode } from 'react';
 
 type LoadingButtonProps = ComponentProps<typeof Button> & {
   isLoading?: boolean;

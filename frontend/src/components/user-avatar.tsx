@@ -1,7 +1,7 @@
-import * as React from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { cn } from "@/lib/utils";
-import { fullNameOf, initialsOf } from "@/utils/user-name";
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { cn } from '@/lib/utils';
+import { fullNameOf, initialsOf } from '@/utils/user-name';
+import * as React from 'react';
 
 /**
  * A person's avatar, initials and accessible name in one place.
@@ -17,7 +17,7 @@ import { fullNameOf, initialsOf } from "@/utils/user-name";
  */
 export type UserAvatarProps = Omit<
   React.ComponentProps<typeof Avatar>,
-  "children"
+  'children'
 > & {
   /** A full display name — "Ada Lovelace". */
   name?: string | null;
@@ -34,7 +34,7 @@ export function UserAvatar({
   firstname,
   lastname,
   src,
-  placeholder = "?",
+  placeholder = '?',
   className,
   ...props
 }: UserAvatarProps) {
@@ -48,7 +48,7 @@ export function UserAvatar({
       // information the avatar is actually carrying.
       role="img"
       aria-label={displayName || undefined}
-      className={cn("shrink-0", className)}
+      className={cn('shrink-0', className)}
       {...props}
     >
       {/* alt is empty because the root above already carries the name — a

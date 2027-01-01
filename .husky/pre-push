@@ -1,0 +1,5 @@
+cd frontend
+pnpm build
+
+cd ../backend
+pnpm build

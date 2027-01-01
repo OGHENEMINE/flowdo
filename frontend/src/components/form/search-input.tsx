@@ -1,5 +1,6 @@
-import { cn } from "@/lib/utils";
-import { Search, XIcon } from "lucide-react";
+import { Label } from '../ui/label';
+import { cn } from '@/lib/utils';
+import { Search, XIcon } from 'lucide-react';
 import React, {
   useEffect,
   useId,
@@ -10,15 +11,13 @@ import React, {
   type InputHTMLAttributes,
   type ReactNode,
   type Ref,
-} from "react";
-import { useDebounce } from "use-debounce";
-
-import { Label } from "../ui/label";
+} from 'react';
+import { useDebounce } from 'use-debounce';
 
 function mergeRefs<T>(...refs: (Ref<T> | undefined)[]): Ref<T> {
   return (value: T) => {
     refs.forEach((ref) => {
-      if (typeof ref === "function") {
+      if (typeof ref === 'function') {
         ref(value);
       } else if (ref != null) {
         (ref as React.MutableRefObject<T | null>).current = value;
@@ -28,7 +27,7 @@ function mergeRefs<T>(...refs: (Ref<T> | undefined)[]): Ref<T> {
 }
 
 const isApplePlatform = () =>
-  typeof navigator !== "undefined" &&
+  typeof navigator !== 'undefined' &&
   /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
 
 type ShortcutParts = {
@@ -47,7 +46,7 @@ type ShortcutParts = {
 const parseShortcut = (combo: string, apple: boolean): ShortcutParts | null => {
   const parts = combo
     .toLowerCase()
-    .split("+")
+    .split('+')
     .map((part) => part.trim())
     .filter(Boolean);
   const key = parts.pop();
@@ -63,24 +62,24 @@ const parseShortcut = (combo: string, apple: boolean): ShortcutParts | null => {
 
   for (const part of parts) {
     switch (part) {
-      case "mod":
+      case 'mod':
         if (apple) parsed.meta = true;
         else parsed.ctrl = true;
         break;
-      case "ctrl":
-      case "control":
+      case 'ctrl':
+      case 'control':
         parsed.ctrl = true;
         break;
-      case "meta":
-      case "cmd":
-      case "command":
+      case 'meta':
+      case 'cmd':
+      case 'command':
         parsed.meta = true;
         break;
-      case "alt":
-      case "option":
+      case 'alt':
+      case 'option':
         parsed.alt = true;
         break;
-      case "shift":
+      case 'shift':
         parsed.shift = true;
         break;
     }
@@ -93,26 +92,26 @@ const parseShortcut = (combo: string, apple: boolean): ShortcutParts | null => {
 const shortcutTokens = (combo: string, apple: boolean): string[] => {
   const parts = combo
     .toLowerCase()
-    .split("+")
+    .split('+')
     .map((part) => part.trim())
     .filter(Boolean);
-  const key = parts.pop() ?? "";
+  const key = parts.pop() ?? '';
 
   const modifiers = parts.map((part) => {
     switch (part) {
-      case "mod":
-      case "meta":
-      case "cmd":
-      case "command":
-        return apple ? "⌘" : "Ctrl";
-      case "ctrl":
-      case "control":
-        return apple ? "⌃" : "Ctrl";
-      case "alt":
-      case "option":
-        return apple ? "⌥" : "Alt";
-      case "shift":
-        return apple ? "⇧" : "Shift";
+      case 'mod':
+      case 'meta':
+      case 'cmd':
+      case 'command':
+        return apple ? '⌘' : 'Ctrl';
+      case 'ctrl':
+      case 'control':
+        return apple ? '⌃' : 'Ctrl';
+      case 'alt':
+      case 'option':
+        return apple ? '⌥' : 'Alt';
+      case 'shift':
+        return apple ? '⇧' : 'Shift';
       default:
         return part;
     }
@@ -120,12 +119,16 @@ const shortcutTokens = (combo: string, apple: boolean): string[] => {
 
   return [
     ...modifiers,
-    key.length === 1 ? key.toUpperCase() : key.charAt(0).toUpperCase() + key.slice(1),
+    key.length === 1
+      ? key.toUpperCase()
+      : key.charAt(0).toUpperCase() + key.slice(1),
   ];
 };
 
-interface SearchInputProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> {
+interface SearchInputProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  'onChange'
+> {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -155,13 +158,13 @@ const SearchInput = ({
   defaultValue,
   onValueChange,
   onChange,
-  placeholder = "Search...",
+  placeholder = 'Search...',
   showClearButton = true,
-  className = "",
-  containerClassName = "",
+  className = '',
+  containerClassName = '',
   debounceMs = 300,
   isLoading = false,
-  label = "Search",
+  label = 'Search',
   showLabel = false,
   shortcut,
   shortcutHint,
@@ -170,7 +173,7 @@ const SearchInput = ({
 }: SearchInputProps) => {
   const isControlled = value !== undefined;
   const [uncontrolledValue, setUncontrolledValue] = useState(
-    defaultValue || "",
+    defaultValue || ''
   );
   const internalRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
@@ -205,8 +208,8 @@ const SearchInput = ({
       internalRef.current?.select();
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [shortcut, apple]);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -219,9 +222,9 @@ const SearchInput = ({
 
   const handleClear = () => {
     if (!isControlled) {
-      setUncontrolledValue("");
+      setUncontrolledValue('');
     }
-    onValueChange?.("");
+    onValueChange?.('');
     internalRef.current?.focus();
   };
 
@@ -241,16 +244,16 @@ const SearchInput = ({
   return (
     <div
       className={cn(
-        "flex items-center gap-2 rounded-lg bg-white dark:bg-neutral-800/45 px-3 py-2 w-full border border-slate-100/70 dark:border-neutral-800 transition-shadow focus-within:ring-2 focus-within:ring-primary/30 focus-within:ring-offset-2 focus-within:ring-offset-background",
-        containerClassName,
+        'focus-within:ring-primary/30 focus-within:ring-offset-background flex w-full items-center gap-2 rounded-lg border border-slate-100/70 bg-white px-3 py-2 transition-shadow focus-within:ring-2 focus-within:ring-offset-2 dark:border-neutral-800 dark:bg-neutral-800/45',
+        containerClassName
       )}
     >
       <Search
-        className="size-4 text-muted-foreground flex-shrink-0"
+        className="text-muted-foreground size-4 flex-shrink-0"
         strokeWidth={1.8}
         aria-hidden="true"
       />
-      <Label htmlFor={inputId} className={showLabel ? "" : "sr-only"}>
+      <Label htmlFor={inputId} className={showLabel ? '' : 'sr-only'}>
         {label}
       </Label>
       <input
@@ -262,12 +265,12 @@ const SearchInput = ({
         placeholder={placeholder}
         autoComplete="off"
         spellCheck={false}
-        className={`w-full min-w-0 border-none bg-transparent dark:placeholder:text-foreground text-sm outline-none [&::-webkit-search-cancel-button]:appearance-none ${className}`}
+        className={`dark:placeholder:text-foreground w-full min-w-0 border-none bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:appearance-none ${className}`}
         {...props}
       />
       {isLoading && (
         <div className="flex-shrink-0">
-          <div className="size-4 border-2 border-muted-foreground/30 border-t-muted-foreground rounded-full animate-spin" />
+          <div className="border-muted-foreground/30 border-t-muted-foreground size-4 animate-spin rounded-full border-2" />
         </div>
       )}
       {/* The hint occupies the clear button's slot, so the field's width never
@@ -275,7 +278,7 @@ const SearchInput = ({
       {!showClear && !isLoading && hint && (
         <kbd
           aria-hidden="true"
-          className="hidden shrink-0 items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-500/80 dark:bg-neutral-700/60 dark:text-muted-foreground sm:flex"
+          className="dark:text-muted-foreground hidden shrink-0 items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-500/80 sm:flex dark:bg-neutral-700/60"
         >
           {hint}
         </kbd>
@@ -283,11 +286,11 @@ const SearchInput = ({
       {showClear && !isLoading && (
         <button
           type="button"
-          className="inline-flex size-5 flex-shrink-0 items-center justify-center rounded-full bg-primary/5 leading-none transition-colors hover:bg-primary/25 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="bg-primary/5 hover:bg-primary/25 focus-visible:ring-primary/40 focus-visible:ring-offset-background inline-flex size-5 flex-shrink-0 cursor-pointer items-center justify-center rounded-full leading-none transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
           onClick={handleClear}
           aria-label="Clear search"
         >
-          <XIcon className="block size-3 text-primary" strokeWidth={2.5} />
+          <XIcon className="text-primary block size-3" strokeWidth={2.5} />
         </button>
       )}
     </div>

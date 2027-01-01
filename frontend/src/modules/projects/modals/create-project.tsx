@@ -1,21 +1,21 @@
-import FormDatePicker from "@/components/form/form-date-picker";
-import FormInput from "@/components/form/form-input";
-import FormTextarea from "@/components/form/form-textarea";
-import LoadingButton from "@/components/loading-button";
-import Modal from "@/components/modal";
-import { Button } from "@/components/ui/button";
-import { useActiveWorkspace } from "@/hooks/use-active-workspace";
+import FormDatePicker from '@/components/form/form-date-picker';
+import FormInput from '@/components/form/form-input';
+import FormTextarea from '@/components/form/form-textarea';
+import LoadingButton from '@/components/loading-button';
+import Modal from '@/components/modal';
+import { Button } from '@/components/ui/button';
+import { useActiveWorkspace } from '@/hooks/use-active-workspace';
 import {
   createProjectSchema,
   type CreateProjectSchemaType,
-} from "@/schema/projects/create";
-import { PROJECT_ENDPOINT } from "@/services/project/project.endpoint";
-import { useCreateProject } from "@/services/project/project.query";
-import { toastError } from "@/utils/toast-error";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
-import { Controller, useForm } from "react-hook-form";
-import { toast } from "sonner";
+} from '@/schema/projects/create';
+import { PROJECT_ENDPOINT } from '@/services/project/project.endpoint';
+import { useCreateProject } from '@/services/project/project.query';
+import { toastError } from '@/utils/toast-error';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
+import { Controller, useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 
 const CreateProjectModal = ({
   open,
@@ -31,22 +31,22 @@ const CreateProjectModal = ({
     control,
     formState: { isValid, errors },
   } = useForm<CreateProjectSchemaType>({
-    mode: "onChange",
+    mode: 'onChange',
     defaultValues: {
-      name: "",
-      description: "",
+      name: '',
+      description: '',
       dueDate: undefined,
     },
     resolver: zodResolver(createProjectSchema),
   });
 
   const { mutate: createProject, isPending: isCreatingProject } =
-    useCreateProject(activeWorkspace?.id ?? "", {
+    useCreateProject(activeWorkspace?.id ?? '', {
       onSuccess: () => {
-        toast.success("Project created successfully");
+        toast.success('Project created successfully');
         queryClient.invalidateQueries({
           queryKey: PROJECT_ENDPOINT.FETCH_PROJECTS.QUERY_KEY(
-            activeWorkspace?.id ?? "",
+            activeWorkspace?.id ?? ''
           ),
         });
         onOpenChange(false);
@@ -90,7 +90,7 @@ const CreateProjectModal = ({
                 onChange={field.onChange}
                 placeholder="Select project date"
                 error={errors?.dueDate}
-                className="hover:bg-transparent hover:text-muted-foreground"
+                className="hover:text-muted-foreground hover:bg-transparent"
                 // Disable any day before today; today stays selectable.
                 minDate={new Date()}
               />
@@ -113,7 +113,7 @@ const CreateProjectModal = ({
             )}
           />
         </div>
-        <div className="flex items-center gap-2 border-t border-t-muted pt-3">
+        <div className="border-t-muted flex items-center gap-2 border-t pt-3">
           <Button
             variant="outline"
             type="button"

@@ -1,4 +1,10 @@
-import { type FC, type ReactNode, type ReactPortal, useEffect, useRef } from 'react';
+import {
+  type FC,
+  type ReactNode,
+  type ReactPortal,
+  useEffect,
+  useRef,
+} from 'react';
 import { createPortal } from 'react-dom';
 
 type PortalProps = {

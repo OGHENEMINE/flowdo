@@ -1,57 +1,57 @@
-import { cn } from "@/lib/utils";
-import { Badge } from "./ui/badge";
-import { ClipboardText, PauseCircle, TickCircle } from "iconsax-reactjs";
-import type { ReactNode } from "react";
+import { Badge } from './ui/badge';
+import { cn } from '@/lib/utils';
+import { ClipboardText, PauseCircle, TickCircle } from 'iconsax-reactjs';
+import type { ReactNode } from 'react';
 
 const badgeConfig = {
   active: {
-    label: "Active",
+    label: 'Active',
     className:
-      "border-blue-500/80 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300",
-    dotRingClass: "stroke-blue-500/80",
-    dotFillClass: "fill-blue-500/80",
+      'border-blue-500/80 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300',
+    dotRingClass: 'stroke-blue-500/80',
+    dotFillClass: 'fill-blue-500/80',
   },
   in_progress: {
-    label: "In Progress",
+    label: 'In Progress',
     className:
-      "border-blue-500/80 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300",
-    dotRingClass: "stroke-blue-500/80",
-    dotFillClass: "fill-blue-500/80",
+      'border-blue-500/80 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300',
+    dotRingClass: 'stroke-blue-500/80',
+    dotFillClass: 'fill-blue-500/80',
   },
   completed: {
-    label: "Completed",
+    label: 'Completed',
     className:
-      "border-green-500/80 dark:bg-green-500/10 text-green-700 dark:text-green-300",
-    dotRingClass: "stroke-green-500/80",
-    dotFillClass: "fill-green-500/80",
+      'border-green-500/80 dark:bg-green-500/10 text-green-700 dark:text-green-300',
+    dotRingClass: 'stroke-green-500/80',
+    dotFillClass: 'fill-green-500/80',
   },
   done: {
-    label: "Done",
+    label: 'Done',
     className:
-      "border-green-500/80 dark:bg-green-500/10 text-green-700 dark:text-green-300",
-    dotRingClass: "stroke-green-500/80",
-    dotFillClass: "fill-green-500/80",
+      'border-green-500/80 dark:bg-green-500/10 text-green-700 dark:text-green-300',
+    dotRingClass: 'stroke-green-500/80',
+    dotFillClass: 'fill-green-500/80',
   },
   to_do: {
-    label: "To Do",
+    label: 'To Do',
     className:
-      "border-gray-500/80 dark:bg-gray-500/10 text-gray-700 dark:text-gray-300",
-    dotRingClass: "stroke-gray-500/80",
-    dotFillClass: "fill-gray-500/80",
+      'border-gray-500/80 dark:bg-gray-500/10 text-gray-700 dark:text-gray-300',
+    dotRingClass: 'stroke-gray-500/80',
+    dotFillClass: 'fill-gray-500/80',
   },
   archived: {
-    label: "Archived",
+    label: 'Archived',
     className:
-      "border-gray-500/80 dark:bg-gray-500/10 text-gray-700 dark:text-gray-300",
-    dotRingClass: "stroke-gray-500/80",
-    dotFillClass: "fill-gray-500/80",
+      'border-gray-500/80 dark:bg-gray-500/10 text-gray-700 dark:text-gray-300',
+    dotRingClass: 'stroke-gray-500/80',
+    dotFillClass: 'fill-gray-500/80',
   },
   on_hold: {
-    label: "On Hold",
+    label: 'On Hold',
     className:
-      "border-yellow-500/80 dark:bg-yellow-500/10 text-yellow-700 dark:text-yellow-300",
-    dotRingClass: "stroke-yellow-500/80",
-    dotFillClass: "fill-yellow-500/80",
+      'border-yellow-500/80 dark:bg-yellow-500/10 text-yellow-700 dark:text-yellow-300',
+    dotRingClass: 'stroke-yellow-500/80',
+    dotFillClass: 'fill-yellow-500/80',
   },
 } as const;
 
@@ -72,7 +72,7 @@ function normalizeStatus(status: string): BadgeStatus {
   //   return "on_hold";
   // }
 
-  return normalized in badgeConfig ? (normalized as BadgeStatus) : "active";
+  return normalized in badgeConfig ? (normalized as BadgeStatus) : 'active';
 }
 
 // No `icon` override any more. It existed so the projects table could hand in a
@@ -96,18 +96,18 @@ export function ReusableBadge({
     <Badge
       variant="outline"
       className={cn(
-        "capitalize font-medium [&>svg]:size-4",
+        'font-medium capitalize [&>svg]:size-4',
         className,
         badgeClassName
       )}
     >
       {statusIcon[badgeStatus] ?? (
-          <DotIcon
-            dotRingClass={dotRingClass}
-            dotClassName={dotClassName}
-            dotFillClass={dotFillClass}
-          />
-        )}
+        <DotIcon
+          dotRingClass={dotRingClass}
+          dotClassName={dotClassName}
+          dotFillClass={dotFillClass}
+        />
+      )}
       {label}
     </Badge>
   );
@@ -124,7 +124,7 @@ export const DotIcon = ({
 }) => (
   <span
     aria-hidden="true"
-    className={cn("grid size-4 shrink-0 place-items-center", dotClassName)}
+    className={cn('grid size-4 shrink-0 place-items-center', dotClassName)}
   >
     <svg viewBox="0 0 16 16" className="size-full">
       <circle

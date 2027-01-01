@@ -1,14 +1,13 @@
-import { useState, type ReactNode } from "react";
-import { type FieldError as RHFError } from "react-hook-form";
-import { format } from "date-fns";
-import type { Matcher } from "react-day-picker";
-import { Calendar as CalendarIcon } from "iconsax-reactjs";
-
-import { cn } from "@/lib/utils";
-import { Button } from "../ui/button";
-import { Calendar } from "../ui/calendar";
-import { Field, FieldError, FieldLabel } from "../ui/field";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { Button } from '../ui/button';
+import { Calendar } from '../ui/calendar';
+import { Field, FieldError, FieldLabel } from '../ui/field';
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
+import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
+import { Calendar as CalendarIcon } from 'iconsax-reactjs';
+import { useState, type ReactNode } from 'react';
+import type { Matcher } from 'react-day-picker';
+import { type FieldError as RHFError } from 'react-hook-form';
 
 interface FormDatePickerProps {
   label?: string;
@@ -36,8 +35,8 @@ const FormDatePicker = ({
   onChange,
   icon,
   showIcon = true,
-  placeholder = "Pick a date",
-  dateFormat = "LLL dd, y",
+  placeholder = 'Pick a date',
+  dateFormat = 'LLL dd, y',
   required = false,
   disabled = false,
   error,
@@ -59,8 +58,8 @@ const FormDatePicker = ({
       {label && (
         <FieldLabel
           htmlFor={id}
-          className={cn("text-sm font-medium relative w-fit!", {
-            "after:absolute after:content-['*'] after:-top-1 after:-right-2 after:text-red-500":
+          className={cn('relative w-fit! text-sm font-medium', {
+            "after:absolute after:-top-1 after:-right-2 after:text-red-500 after:content-['*']":
               required,
           })}
         >
@@ -77,10 +76,10 @@ const FormDatePicker = ({
             disabled={disabled}
             aria-invalid={isInvalid}
             className={cn(
-              "w-full justify-start text-left font-normal bg-transparent dark:bg-input/30",
-              !value && "text-muted-foreground",
-              isInvalid && "border-destructive!",
-              className,
+              'dark:bg-input/30 w-full justify-start bg-transparent text-left font-normal',
+              !value && 'text-muted-foreground',
+              isInvalid && 'border-destructive!',
+              className
             )}
           >
             {showIcon &&

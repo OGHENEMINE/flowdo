@@ -1,19 +1,19 @@
-import { useMutation, type UseMutationOptions } from "@tanstack/react-query";
-import { AUTH_ENDPOINTS } from "./auth.endpoint";
-import { login, logout, updateProfile } from "./auth.api";
+import { login, logout, updateProfile } from './auth.api';
+import { AUTH_ENDPOINTS } from './auth.endpoint';
 import type {
   LoginPayload,
   LoginResponse,
   UpdateProfilePayload,
   User,
-} from "./auth.type";
-import type { ApiError } from "@/types/global.type";
+} from './auth.type';
+import type { ApiError } from '@/types/global.type';
+import { useMutation, type UseMutationOptions } from '@tanstack/react-query';
 
 export const useLogin = (
   options?: Omit<
     UseMutationOptions<LoginResponse, ApiError, LoginPayload>,
-    "mutationFn" | "mutationKey"
-  >,
+    'mutationFn' | 'mutationKey'
+  >
 ) => {
   return useMutation({
     mutationKey: AUTH_ENDPOINTS.LOGIN.MUTATION_KEY,
@@ -23,7 +23,7 @@ export const useLogin = (
 };
 
 export const useLogout = (
-  options?: UseMutationOptions<void, ApiError, void>,
+  options?: UseMutationOptions<void, ApiError, void>
 ) => {
   return useMutation({
     mutationKey: AUTH_ENDPOINTS.LOGOUT.MUTATION_KEY,
@@ -33,7 +33,7 @@ export const useLogout = (
 };
 
 export const useUpdateProfile = (
-  options?: UseMutationOptions<User, ApiError, UpdateProfilePayload>,
+  options?: UseMutationOptions<User, ApiError, UpdateProfilePayload>
 ) => {
   return useMutation({
     mutationKey: AUTH_ENDPOINTS.UPDATE_PROFILE.MUTATION_KEY,

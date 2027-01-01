@@ -16,14 +16,14 @@
  */
 export const initialsOf = (name: string) => {
   const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return "";
-  const first = words[0][0] ?? "";
-  const last = words.length > 1 ? (words[words.length - 1][0] ?? "") : "";
+  if (words.length === 0) return '';
+  const first = words[0][0] ?? '';
+  const last = words.length > 1 ? (words[words.length - 1][0] ?? '') : '';
   return `${first}${last}`.toUpperCase();
 };
 
 /** Joins the parts the auth store holds, tolerating either being absent. */
 export const fullNameOf = (
   firstname?: string | null,
-  lastname?: string | null,
-) => [firstname, lastname].filter(Boolean).join(" ").trim();
+  lastname?: string | null
+) => [firstname, lastname].filter(Boolean).join(' ').trim();

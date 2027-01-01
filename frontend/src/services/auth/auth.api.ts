@@ -1,6 +1,6 @@
-import api from "@/lib/axios";
-import { AUTH_ENDPOINTS } from "./auth.endpoint";
-import type { LoginPayload, UpdateProfilePayload } from "./auth.type";
+import { AUTH_ENDPOINTS } from './auth.endpoint';
+import type { LoginPayload, UpdateProfilePayload } from './auth.type';
+import api from '@/lib/axios';
 
 export const login = async (data: LoginPayload) => {
   const res = await api.post(AUTH_ENDPOINTS.LOGIN.ROUTE, data);

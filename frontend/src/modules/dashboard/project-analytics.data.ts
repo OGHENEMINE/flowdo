@@ -12,15 +12,15 @@
  * Tuesday inside a custom range.
  */
 
-export const GRANULARITIES = ["day", "week", "month", "custom"] as const;
+export const GRANULARITIES = ['day', 'week', 'month', 'custom'] as const;
 
 export type Granularity = (typeof GRANULARITIES)[number];
 
 export const GRANULARITY_LABELS: Record<Granularity, string> = {
-  day: "Day",
-  week: "Week",
-  month: "Month",
-  custom: "Custom",
+  day: 'Day',
+  week: 'Week',
+  month: 'Month',
+  custom: 'Custom',
 };
 
 export type AnalyticsBucket = {
@@ -45,7 +45,7 @@ export type AnalyticsSeries = {
    * chart-type decision made once, in the data, rather than in three branches
    * of the component.
    */
-  shape: "line" | "bars";
+  shape: 'line' | 'bars';
   total: number;
   /** Names the window under the total, e.g. "this week". */
   caption: string;
@@ -91,22 +91,22 @@ const dayKey = (date: Date) =>
 /** Whole days between two midnights, inclusive of both ends. */
 const daysBetween = (from: Date, to: Date) =>
   Math.round(
-    (startOfDay(to).getTime() - startOfDay(from).getTime()) / 86_400_000,
+    (startOfDay(to).getTime() - startOfDay(from).getTime()) / 86_400_000
   ) + 1;
 
-const WEEKDAY_INITIALS = ["S", "M", "T", "W", "T", "F", "S"];
+const WEEKDAY_INITIALS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 const hourLabel = (hour: number) => {
-  const period = hour < 12 ? "AM" : "PM";
+  const period = hour < 12 ? 'AM' : 'PM';
   const twelve = hour % 12 === 0 ? 12 : hour % 12;
   return `${twelve} ${period}`;
 };
 
 const fullDayLabel = (date: Date) =>
   date.toLocaleDateString(undefined, {
-    weekday: "long",
-    month: "short",
-    day: "numeric",
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
   });
 
 /** 24 hourly buckets for one date. Completions cluster in working hours. */
@@ -119,7 +119,9 @@ const hourlyBuckets = (date: Date, now: Date): AnalyticsBucket[] => {
     // line has a believable shape instead of uniform noise.
     const inWorkingHours = hour >= 8 && hour <= 20;
     const ceiling = inWorkingHours ? 6 : 1;
-    const isFuture = isToday ? hour > now.getHours() : startOfDay(date) > startOfDay(now);
+    const isFuture = isToday
+      ? hour > now.getHours()
+      : startOfDay(date) > startOfDay(now);
 
     return {
       key: `${base}-${hour}`,
@@ -137,7 +139,7 @@ const dailyBuckets = (
   from: Date,
   to: Date,
   now: Date,
-  { initialsOnly }: { initialsOnly: boolean },
+  { initialsOnly }: { initialsOnly: boolean }
 ): AnalyticsBucket[] => {
   const today = startOfDay(now).getTime();
   const span = daysBetween(from, to);
@@ -178,11 +180,11 @@ const weeklyBuckets = (from: Date, to: Date, now: Date): AnalyticsBucket[] => {
       key: `wk-${dayKey(start)}`,
       label: `W${weekNumber}`,
       fullLabel: `Week ${weekNumber} · ${start.toLocaleDateString(undefined, {
-        month: "short",
-        day: "numeric",
+        month: 'short',
+        day: 'numeric',
       })} – ${end.toLocaleDateString(undefined, {
-        month: "short",
-        day: "numeric",
+        month: 'short',
+        day: 'numeric',
       })}`,
       count: chunk.reduce((sum, day) => sum + day.count, 0),
       // A week counts as future only when none of it has happened yet.
@@ -196,8 +198,8 @@ const weeklyBuckets = (from: Date, to: Date, now: Date): AnalyticsBucket[] => {
 
 const withTotals = (
   buckets: AnalyticsBucket[],
-  shape: AnalyticsSeries["shape"],
-  caption: string,
+  shape: AnalyticsSeries['shape'],
+  caption: string
 ): AnalyticsSeries => ({
   buckets,
   shape,
@@ -215,25 +217,25 @@ const withTotals = (
 export const buildSeries = (
   granularity: Granularity,
   range: AnalyticsRange,
-  now: Date = new Date(),
+  now: Date = new Date()
 ): AnalyticsSeries => {
-  if (granularity === "day") {
-    return withTotals(hourlyBuckets(now, now), "line", "today");
+  if (granularity === 'day') {
+    return withTotals(hourlyBuckets(now, now), 'line', 'today');
   }
 
-  if (granularity === "week") {
+  if (granularity === 'week') {
     const start = addDays(startOfDay(now), -now.getDay());
     return withTotals(
       dailyBuckets(start, addDays(start, 6), now, { initialsOnly: true }),
-      "bars",
-      "this week",
+      'bars',
+      'this week'
     );
   }
 
-  if (granularity === "month") {
+  if (granularity === 'month') {
     const start = new Date(now.getFullYear(), now.getMonth(), 1);
     const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-    return withTotals(weeklyBuckets(start, end, now), "bars", "this month");
+    return withTotals(weeklyBuckets(start, end, now), 'bars', 'this month');
   }
 
   const from = range.from ? startOfDay(range.from) : startOfDay(now);
@@ -243,21 +245,21 @@ export const buildSeries = (
   const span = daysBetween(from, to);
 
   if (span <= 1) {
-    return withTotals(hourlyBuckets(from, now), "line", fullDayLabel(from));
+    return withTotals(hourlyBuckets(from, now), 'line', fullDayLabel(from));
   }
 
   const caption = `${from.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-  })} – ${to.toLocaleDateString(undefined, { month: "short", day: "numeric" })}`;
+    month: 'short',
+    day: 'numeric',
+  })} – ${to.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
 
   if (span <= 31) {
     return withTotals(
       dailyBuckets(from, to, now, { initialsOnly: span <= 7 }),
-      "bars",
-      caption,
+      'bars',
+      caption
     );
   }
 
-  return withTotals(weeklyBuckets(from, to, now), "bars", caption);
+  return withTotals(weeklyBuckets(from, to, now), 'bars', caption);
 };

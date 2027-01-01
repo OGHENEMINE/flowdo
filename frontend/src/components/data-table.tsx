@@ -1,12 +1,16 @@
+import EmptyState from './empty-state';
+import Paginator from './paginator';
+import { Portal } from './react-portal';
+import { PlainHeaders } from './sort-header';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Skeleton } from "@/components/ui/skeleton";
+} from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
   TableBody,
@@ -14,8 +18,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { cn } from "@/lib/utils";
+} from '@/components/ui/table';
+import { cn } from '@/lib/utils';
 import {
   type ColumnDef,
   flexRender,
@@ -26,14 +30,11 @@ import {
   type VisibilityState,
   type OnChangeFn,
   type RowSelectionState,
-} from "@tanstack/react-table";
-import React, { useEffect, useMemo, type JSX } from "react";
-import Paginator from "./paginator";
-import EmptyState from "./empty-state";
-import { Portal } from "./react-portal";
+} from '@tanstack/react-table';
+import { useEffect, useMemo, useState, type JSX } from 'react';
 
 const isCompactColumn = (columnId: string) =>
-  columnId === "select" || columnId === "action" || columnId === "actions";
+  columnId === 'select' || columnId === 'action' || columnId === 'actions';
 
 const INTERACTIVE_CHILD_SELECTOR =
   'button,a,input,select,textarea,[role="button"],[role="link"]';
@@ -122,12 +123,18 @@ export interface DataTableProps<T extends object> {
    */
   fillHeight?: boolean;
   /**
-   * Callback function to handle sorting changes.
-   * Used for server-side sorting.
+   * Called with the new sorting state whenever it changes — the table resolves
+   * TanStack's updater before calling this, so it is always a plain value.
+   * Providing it switches the table to server-side sorting; see `manualSorting`
+   * below.
    */
-  onSortingChange?: (
-    updaterOrValue: SortingState | ((old: SortingState) => SortingState),
-  ) => void;
+  onSortingChange?: (sorting: SortingState) => void;
+  /**
+   * Controlled sorting state. Omit to let the table own it internally. Pass
+   * this with `onSortingChange` to lift sorting to a parent — the mobile sort
+   * menu and the column headers then drive one state instead of two.
+   */
+  sorting?: SortingState;
   /**
    * When true, a checkbox column is prepended to the table for bulk row
    * selection (with a "select all" checkbox in the header).
@@ -200,6 +207,7 @@ export function DataTable<T extends object>({
   usePortalForPaginator = true,
   fillHeight = false,
   onSortingChange,
+  sorting: controlledSorting,
   onRowClick,
   enableRowSelection = false,
   onSelectedRowsChange,
@@ -207,31 +215,35 @@ export function DataTable<T extends object>({
   rowSelection: controlledRowSelection,
   onRowSelectionChange: controlledOnRowSelectionChange,
 }: DataTableProps<T>): JSX.Element {
-  const [sorting, setSorting] = React.useState<SortingState>(initialSorting);
-  const [columnVisibility, setColumnVisibility] =
-    React.useState<VisibilityState>(initialColumnVisibility);
+  const [internalSorting, setInternalSorting] =
+    useState<SortingState>(initialSorting);
+  const sorting = controlledSorting ?? internalSorting;
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
+    initialColumnVisibility
+  );
   const [internalRowSelection, setInternalRowSelection] =
-    React.useState<RowSelectionState>({});
+    useState<RowSelectionState>({});
   // Controllable: when a parent passes `rowSelection` it owns the state (so it
   // can drive selection UI outside this table); otherwise the table owns it.
   const rowSelection = controlledRowSelection ?? internalRowSelection;
   const handleRowSelectionChange: OnChangeFn<RowSelectionState> = (updater) => {
-    const next = typeof updater === "function" ? updater(rowSelection) : updater;
+    const next =
+      typeof updater === 'function' ? updater(rowSelection) : updater;
     if (controlledRowSelection === undefined) setInternalRowSelection(next);
     controlledOnRowSelectionChange?.(next);
   };
 
   // Handle sorting changes
   const handleSortingChange = (
-    updaterOrValue: SortingState | ((old: SortingState) => SortingState),
+    updaterOrValue: SortingState | ((old: SortingState) => SortingState)
   ) => {
     // Handle both direct values and updater functions
     const newSorting =
-      typeof updaterOrValue === "function"
+      typeof updaterOrValue === 'function'
         ? updaterOrValue(sorting)
         : updaterOrValue;
 
-    setSorting(newSorting);
+    if (controlledSorting === undefined) setInternalSorting(newSorting);
     if (onSortingChange) {
       onSortingChange(newSorting);
     }
@@ -242,7 +254,7 @@ export function DataTable<T extends object>({
     if (!enableRowSelection) return columns;
 
     const selectionColumn: ColumnDef<T> = {
-      id: "select",
+      id: 'select',
       enableSorting: false,
       header: ({ table }) => (
         <Checkbox
@@ -250,7 +262,7 @@ export function DataTable<T extends object>({
             table.getIsAllPageRowsSelected()
               ? true
               : table.getIsSomePageRowsSelected()
-                ? "indeterminate"
+                ? 'indeterminate'
                 : false
           }
           onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
@@ -271,14 +283,14 @@ export function DataTable<T extends object>({
     return [selectionColumn, ...columns];
   }, [enableRowSelection, columns]);
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data,
     columns: tableColumns,
     enableRowSelection,
     getRowId,
-    // Pagination is owned by the caller (server-side): `data` is already just
-    // the current page's rows, so the table must render it without slicing.
     manualPagination: true,
+    manualSorting: !!onSortingChange,
     onSortingChange: handleSortingChange,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -296,9 +308,6 @@ export function DataTable<T extends object>({
     ? table.getSelectedRowModel().rows.map((row) => row.original)
     : [];
 
-  // Counted from the selection keys, not the current page's row model, so it
-  // reflects the whole selection and doesn't drop to 0 when you page away from
-  // the rows you selected.
   const selectedCount = enableRowSelection
     ? Object.values(rowSelection).filter(Boolean).length
     : 0;
@@ -308,19 +317,14 @@ export function DataTable<T extends object>({
     table.resetRowSelection();
   };
 
-  // Report selected rows' original data to the parent whenever the selection
-  // or the underlying data changes (e.g. rows removed by a bulk action).
   useEffect(() => {
     if (!enableRowSelection || !onSelectedRowsChange) return;
     onSelectedRowsChange(
-      table.getSelectedRowModel().rows.map((row) => row.original),
+      table.getSelectedRowModel().rows.map((row) => row.original)
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rowSelection, enableRowSelection, data]);
 
-  // "1 - 20 of 95". The end counts the rows actually rendered rather than
-  // assuming `page * pageSize`, so a short page reports honestly: page 5 of 95
-  // items at 20/page reads "81 - 95 of 95", not "81 - 100 of 95".
   const resolvedTotalItems = totalItems ?? data.length;
   const page = currentPage ?? 1;
   const hasRows = data.length > 0;
@@ -334,10 +338,10 @@ export function DataTable<T extends object>({
   const paginationFooter = (
     <div
       className={cn(
-        "relative flex items-center justify-between space-x-4 py-4",
-        !usePortalForPaginator && "mt-2",
+        'relative flex items-center justify-between space-x-4 py-4',
+        !usePortalForPaginator && 'mt-2',
         // Pinned below the scrollport rather than scrolling away with the rows.
-        fillHeight && "shrink-0",
+        fillHeight && 'shrink-0'
       )}
     >
       <div className="text-muted-foreground hidden flex-1 text-sm whitespace-nowrap md:flex">
@@ -375,16 +379,16 @@ export function DataTable<T extends object>({
   return (
     <div
       className={cn(
-        "w-full",
+        'w-full',
         // min-h-0 matters as much as h-full: a flex child's default min-height
         // is its content, so without it the table sizes to its rows and pushes
         // the page into a scrollbar instead of scrolling inside itself.
-        fillHeight && "flex h-full min-h-0 flex-col",
+        fillHeight && 'flex h-full min-h-0 flex-col'
       )}
     >
       {filterElement && (
-        <div className={cn("mb-4", fillHeight && "shrink-0")}>
-          {typeof filterElement === "function"
+        <div className={cn('mb-4', fillHeight && 'shrink-0')}>
+          {typeof filterElement === 'function'
             ? filterElement({
                 selectedRows,
                 selectedCount,
@@ -399,16 +403,16 @@ export function DataTable<T extends object>({
       <div
         data-slot="table-scrollport"
         className={cn(
-          "rounded-md",
+          'rounded-md',
           fillHeight && [
-            "min-h-0 flex-1 overflow-auto",
+            'min-h-0 flex-1 overflow-auto',
             // Table renders its own `overflow-x-auto` container, which would
             // otherwise be the nearest scroll ancestor — the sticky header would
             // stick to *that* and scroll out of view with it. Flattening it
             // makes this element the only scrollport, so the header sticks here.
             // Horizontal overflow still works; it just happens one level up.
-            "**:data-[slot=table-container]:overflow-visible",
-          ],
+            '**:data-[slot=table-container]:overflow-visible',
+          ]
         )}
       >
         {/* Desktop Table */}
@@ -416,11 +420,8 @@ export function DataTable<T extends object>({
           <Table>
             <TableHeader
               className={cn(
-                "[&_tr]:border-none!",
-                // Sticks to the top of the scrollport above. The head cells
-                // already carry an opaque bg-muted, which is what stops rows
-                // showing through as they pass underneath.
-                fillHeight && "sticky top-0 z-10",
+                '[&_tr]:border-none!',
+                fillHeight && 'sticky top-0 z-10'
               )}
             >
               {table.getHeaderGroups().map((headerGroup) => (
@@ -428,10 +429,9 @@ export function DataTable<T extends object>({
                   {headerGroup.headers.map((header) => (
                     <TableHead
                       className={cn(
-                        "h-11 bg-muted font-normal! text-muted-foreground first:rounded-l-md last:rounded-r-md first:pl-4 last:pr-4",
-                        // Compact utility columns should only take the width
-                        // required by their content instead of expanding.
-                        isCompactColumn(header.column.id) && "w-0 whitespace-nowrap",
+                        'bg-muted text-muted-foreground h-11 font-normal! first:rounded-l-md first:pl-4 last:rounded-r-md last:pr-4',
+                        isCompactColumn(header.column.id) &&
+                          'w-0 whitespace-nowrap'
                       )}
                       key={header.id}
                     >
@@ -439,7 +439,7 @@ export function DataTable<T extends object>({
                         ? null
                         : flexRender(
                             header.column.columnDef.header,
-                            header.getContext(),
+                            header.getContext()
                           )}
                     </TableHead>
                   ))}
@@ -454,7 +454,7 @@ export function DataTable<T extends object>({
                   Array.from({ length: 5 }).map((_, index) => (
                     <TableRow
                       key={index}
-                      className="border-b border-border/60 hover:bg-transparent"
+                      className="border-border/60 border-b hover:bg-transparent"
                     >
                       {tableColumns.map((_, cellIndex) => (
                         <TableCell
@@ -471,7 +471,7 @@ export function DataTable<T extends object>({
                 table.getRowModel().rows.map((row) => (
                   <TableRow
                     key={row.id}
-                    data-state={row.getIsSelected() ? "selected" : undefined}
+                    data-state={row.getIsSelected() ? 'selected' : undefined}
                     onClick={
                       onRowClick
                         ? (e) => {
@@ -479,7 +479,7 @@ export function DataTable<T extends object>({
                             if (
                               shouldIgnoreRowClick(
                                 target,
-                                e.currentTarget as HTMLElement,
+                                e.currentTarget as HTMLElement
                               )
                             )
                               return;
@@ -487,31 +487,23 @@ export function DataTable<T extends object>({
                           }
                         : undefined
                     }
-                    // No role/tabIndex/aria-label here on purpose. They used to
-                    // make every clickable row a role="button" named "Open row",
-                    // which costs a screen reader the whole table: rows stop
-                    // being rows, cells lose their column headers, and five
-                    // different rows announce the same name.
-                    //
-                    // Clicking the row stays a pointer convenience. The keyboard
-                    // and assistive-tech path is the actions menu inside the
-                    // row, which is a real button with a name of its own.
                     className={cn(
-                      "border-b border-border/60 transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                      onRowClick && "cursor-pointer",
+                      'border-border/60 hover:bg-muted/50 data-[state=selected]:bg-muted focus-visible:ring-primary/30 focus-visible:ring-offset-background border-b transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
+                      onRowClick && 'cursor-pointer'
                     )}
                   >
                     {row.getVisibleCells().map((cell) => (
                       <TableCell
                         key={cell.id}
                         className={cn(
-                          "py-3 first:pl-4 last:pr-4",
-                          isCompactColumn(cell.column.id) && "w-0 whitespace-nowrap",
+                          'py-3 first:pl-4 last:pr-4',
+                          isCompactColumn(cell.column.id) &&
+                            'w-0 whitespace-nowrap'
                         )}
                       >
                         {flexRender(
                           cell.column.columnDef.cell,
-                          cell.getContext(),
+                          cell.getContext()
                         )}
                       </TableCell>
                     ))}
@@ -525,7 +517,7 @@ export function DataTable<T extends object>({
                   >
                     <div className="flex h-full w-full items-center justify-center">
                       <EmptyState
-                        animationData={emptyStateImage}
+                        src={emptyStateImage}
                         title={emptyStateTitle}
                         subtitle={emptyStateSubtitle}
                       />
@@ -538,7 +530,7 @@ export function DataTable<T extends object>({
         </div>
 
         {/* Mobile Card View */}
-        <div className="space-y-4 md:hidden">
+        <div data-slot="table-cards" className="space-y-4 md:hidden">
           {isLoading ? (
             Array.from({ length: 3 }).map((_, index) => (
               <div key={index} className="rounded-md border p-4">
@@ -552,7 +544,7 @@ export function DataTable<T extends object>({
               const cells = row.getVisibleCells();
               const actionCell = cells.find(
                 (cell) =>
-                  cell.column.id === "action" || cell.column.id === "actions",
+                  cell.column.id === 'action' || cell.column.id === 'actions'
               );
               const dataCells = cells.filter((cell) => cell !== actionCell);
 
@@ -560,8 +552,8 @@ export function DataTable<T extends object>({
                 <div
                   key={row.id}
                   className={cn(
-                    "bg-card rounded-md border p-4 shadow-sm transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                    onRowClick && "hover:cursor-pointer",
+                    'bg-card hover:bg-muted/60 focus-visible:ring-primary/30 focus-visible:ring-offset-background rounded-md border p-4 shadow-sm transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
+                    onRowClick && 'hover:cursor-pointer'
                   )}
                   onClick={
                     onRowClick
@@ -570,7 +562,7 @@ export function DataTable<T extends object>({
                           if (
                             shouldIgnoreRowClick(
                               target,
-                              e.currentTarget as HTMLElement,
+                              e.currentTarget as HTMLElement
                             )
                           )
                             return;
@@ -581,19 +573,30 @@ export function DataTable<T extends object>({
                   onKeyDown={
                     onRowClick
                       ? (e) => {
-                          if (e.key !== "Enter" && e.key !== " ") return;
+                          if (e.key !== 'Enter' && e.key !== ' ') return;
                           e.preventDefault();
                           onRowClick(row.original);
                         }
                       : undefined
                   }
-                  role={onRowClick ? "button" : undefined}
+                  role={onRowClick ? 'button' : undefined}
                   tabIndex={onRowClick ? 0 : undefined}
-                  aria-label={onRowClick ? "Open row" : undefined}
-                  data-state={row.getIsSelected() ? "selected" : undefined}
+                  aria-label={onRowClick ? 'Open row' : undefined}
+                  data-state={row.getIsSelected() ? 'selected' : undefined}
                 >
                   <div className="flex flex-col gap-2">
                     {dataCells.map((cell) => {
+                      if (cell.column.id === 'select') {
+                        return (
+                          <div key={cell.id} className="flex items-center">
+                            {flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext()
+                            )}
+                          </div>
+                        );
+                      }
+
                       // Get the corresponding header for this cell
                       const header = table
                         .getHeaderGroups()[0]
@@ -605,17 +608,19 @@ export function DataTable<T extends object>({
                           className="flex items-center justify-between gap-4"
                         >
                           <span className="text-muted-foreground text-xs font-semibold">
-                            {header && !header.isPlaceholder
-                              ? flexRender(
-                                  header.column.columnDef.header,
-                                  header.getContext(),
-                                )
-                              : cell.column.id}
+                            <PlainHeaders>
+                              {header && !header.isPlaceholder
+                                ? flexRender(
+                                    header.column.columnDef.header,
+                                    header.getContext()
+                                  )
+                                : cell.column.id}
+                            </PlainHeaders>
                           </span>
                           <div className="text-right">
                             {flexRender(
                               cell.column.columnDef.cell,
-                              cell.getContext(),
+                              cell.getContext()
                             )}
                           </div>
                         </div>
@@ -627,7 +632,7 @@ export function DataTable<T extends object>({
                     <div className="mt-3 flex justify-center border-t pt-3">
                       {flexRender(
                         actionCell.column.columnDef.cell,
-                        actionCell.getContext(),
+                        actionCell.getContext()
                       )}
                     </div>
                   )}
@@ -637,7 +642,7 @@ export function DataTable<T extends object>({
           ) : (
             <div className="flex h-40 items-center justify-center">
               <EmptyState
-                animationData={emptyStateImage}
+                src={emptyStateImage}
                 title={emptyStateTitle}
                 subtitle={emptyStateSubtitle}
               />

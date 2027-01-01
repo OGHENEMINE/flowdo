@@ -1,4 +1,4 @@
-import { type Icon, type IconProps } from "iconsax-reactjs";
+import { type Icon, type IconProps } from 'iconsax-reactjs';
 
 /**
  * Every weight Iconsax ships — Linear, Outline, Broken, Bold, Bulk, TwoTone.
@@ -6,7 +6,7 @@ import { type Icon, type IconProps } from "iconsax-reactjs";
  * Taken from the library's own prop type rather than written out, so a typo is
  * a build error and a future weight needs no change here.
  */
-export type IconWeight = NonNullable<IconProps["variant"]>;
+export type IconWeight = NonNullable<IconProps['variant']>;
 
 /**
  * Fixes an Iconsax icon to one weight.
@@ -27,7 +27,7 @@ export type IconWeight = NonNullable<IconProps["variant"]>;
  * `variant` as the prop it already is; that is what the sidebar does.
  */
 export const iconVariant =
-  (Glyph: Icon, weight: IconWeight = "Bold") =>
+  (Glyph: Icon, weight: IconWeight = 'Bold') =>
   ({ className }: { className?: string }) => (
     <Glyph className={className} variant={weight} />
   );

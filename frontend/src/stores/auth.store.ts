@@ -1,7 +1,8 @@
-import type { User } from "@/services/auth/auth.type";
-import { clearPostLoginRedirect } from "@/lib/post-login-redirect";
-import { createClearable } from "@/utils/clear-store";
-import { createJSONStorage, persist } from "zustand/middleware";
+import { clearPostLoginRedirect } from '@/lib/post-login-redirect';
+import type { User } from '@/services/auth/auth.type';
+import { createClearable } from '@/utils/clear-store';
+import { encryptedStorage } from '@/utils/encrypted-storage';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 interface UserStoreInterface {
   user: User | null;
@@ -22,10 +23,10 @@ const initialState = {
 };
 type AuthPersistedState = Pick<
   UserStoreInterface,
-  "user" | "activeWorkspaceId"
+  'user' | 'activeWorkspaceId'
 >;
 
-export const useAuthStore = createClearable(["auth", "all"])(
+export const useAuthStore = createClearable(['auth', 'all'])(
   persist<UserStoreInterface, [], [], AuthPersistedState>(
     (set) => ({
       ...initialState,
@@ -43,12 +44,12 @@ export const useAuthStore = createClearable(["auth", "all"])(
       },
     }),
     {
-      name: "flowdo-auth",
-      storage: createJSONStorage(() => localStorage),
+      name: 'flowdo-auth',
+      storage: createJSONStorage(() => encryptedStorage),
       partialize: (state) => ({
         user: state.user,
         activeWorkspaceId: state.activeWorkspaceId,
       }),
-    },
-  ),
+    }
+  )
 );

@@ -1,7 +1,7 @@
-import z from "zod";
+import z from 'zod';
 
 export const createProjectSchema = z.object({
-  name: z.string().min(1, "Name is required"),
+  name: z.string().min(1, 'Name is required'),
   // Prisma Project.description is String? → optional.
   description: z.string().optional(),
   // Prisma Project.dueDate is DateTime?, so carry a real Date through the form

@@ -1,6 +1,6 @@
-import { ReusableCard } from "@/components/reusable-card";
-import { Button } from "@/components/ui/button";
-import { VideoIcon } from "lucide-react";
+import { ReusableCard } from '@/components/reusable-card';
+import { Button } from '@/components/ui/button';
+import { VideoIcon } from 'lucide-react';
 
 type RemindersCardProps = {
   dateLabel: string;
@@ -20,10 +20,10 @@ const RemindersCard = ({
       contentClassName="flex flex-col justify-end h-full"
     >
       <div>
-        <p className="text-2xl font-semibold text-foreground">
+        <p className="text-foreground text-2xl font-semibold">
           <span> Meeting for Flowdo</span> <br /> <span>Project</span>
         </p>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
+        <div className="text-muted-foreground mt-2 flex items-center gap-2 text-xs">
           <p>{dateLabel}</p>
           <span aria-hidden="true">•</span>
           <p className="tabular-nums">
@@ -31,7 +31,10 @@ const RemindersCard = ({
           </p>
         </div>
       </div>
-      <Button size="lg" className="w-full text-white rounded-lg flex items-center gap-2 mt-5">
+      <Button
+        size="lg"
+        className="mt-5 flex w-full items-center gap-2 rounded-lg text-white"
+      >
         <VideoIcon className="size-5" />
         Start meeting
       </Button>

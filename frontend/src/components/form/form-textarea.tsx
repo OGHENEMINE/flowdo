@@ -1,9 +1,13 @@
-import { type ChangeEvent, type ComponentProps, useMemo, useState } from "react";
-import { type FieldError as RHFError } from "react-hook-form";
-
-import { cn } from "@/lib/utils";
-import { Field, FieldError, FieldLabel } from "../ui/field";
-import { Textarea } from "../ui/textarea";
+import { Field, FieldError, FieldLabel } from '../ui/field';
+import { Textarea } from '../ui/textarea';
+import { cn } from '@/lib/utils';
+import {
+  type ChangeEvent,
+  type ComponentProps,
+  useMemo,
+  useState,
+} from 'react';
+import { type FieldError as RHFError } from 'react-hook-form';
 
 type FormTextareaProps = ComponentProps<typeof Textarea> & {
   label?: string;
@@ -14,14 +18,14 @@ type FormTextareaProps = ComponentProps<typeof Textarea> & {
 };
 
 const getInitialLength = (
-  value: FormTextareaProps["value"],
-  defaultValue: FormTextareaProps["defaultValue"],
+  value: FormTextareaProps['value'],
+  defaultValue: FormTextareaProps['defaultValue']
 ) => {
-  if (typeof value === "string") {
+  if (typeof value === 'string') {
     return value.length;
   }
 
-  if (typeof defaultValue === "string") {
+  if (typeof defaultValue === 'string') {
     return defaultValue.length;
   }
 
@@ -43,11 +47,11 @@ const FormTextarea = ({
 }: FormTextareaProps) => {
   const isInvalid = !!error;
   const [uncontrolledLength, setUncontrolledLength] = useState(() =>
-    getInitialLength(value, defaultValue),
+    getInitialLength(value, defaultValue)
   );
 
   const currentLength = useMemo(() => {
-    if (typeof value === "string") {
+    if (typeof value === 'string') {
       return value.length;
     }
 
@@ -66,8 +70,8 @@ const FormTextarea = ({
     <Field className="gap-1!" data-invalid={isInvalid}>
       <FieldLabel
         htmlFor={id}
-        className={cn("text-sm font-medium relative w-fit!", {
-          "after:absolute after:content-['*'] after:-top-1 after:-right-2 after:text-red-500":
+        className={cn('relative w-fit! text-sm font-medium', {
+          "after:absolute after:-top-1 after:-right-2 after:text-red-500 after:content-['*']":
             required,
         })}
       >
@@ -82,19 +86,19 @@ const FormTextarea = ({
           aria-invalid={isInvalid}
           onChange={handleChange}
           className={cn(
-            "min-h-36 bg-white dark:bg-neutral-800/45 pb-8 focus-visible:ring-primary/25",
-            className,
+            'focus-visible:ring-primary/25 min-h-36 bg-white pb-8 dark:bg-neutral-800/45',
+            className
           )}
           {...rest}
         />
         {showCharacterCount && (
           <p
             className={cn(
-              "pointer-events-none absolute bottom-3 right-3 text-xs tabular-nums",
+              'pointer-events-none absolute right-3 bottom-3 text-xs tabular-nums',
               {
-                "text-muted-foreground": currentLength < maxLength,
-                "text-destructive": currentLength >= maxLength,
-              },
+                'text-muted-foreground': currentLength < maxLength,
+                'text-destructive': currentLength >= maxLength,
+              }
             )}
           >
             {currentLength}/{maxLength}

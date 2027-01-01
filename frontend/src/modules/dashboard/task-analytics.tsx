@@ -1,43 +1,43 @@
-import { ReusableCard } from "@/components/reusable-card";
-import { Button } from "@/components/ui/button";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "@/components/ui/chart";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { DatePickerWithRange } from "@/components/date-range-picker";
-import { cn } from "@/lib/utils";
-import { useElementSize } from "@/hooks/use-element-size";
-import { ArrowDown2, Calendar as CalendarIcon } from "iconsax-reactjs";
-import { useMemo, useState } from "react";
-import type { DateRange } from "react-day-picker";
-import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 import {
   buildSeries,
   GRANULARITIES,
   GRANULARITY_LABELS,
   type AnalyticsBucket,
   type Granularity,
-} from "./project-analytics.data";
+} from './project-analytics.data';
+import { DatePickerWithRange } from '@/components/date-range-picker';
+import { ReusableCard } from '@/components/reusable-card';
+import { Button } from '@/components/ui/button';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from '@/components/ui/chart';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import { useElementSize } from '@/hooks/use-element-size';
+import { cn } from '@/lib/utils';
+import { ArrowDown2, Calendar as CalendarIcon } from 'iconsax-reactjs';
+import { useMemo, useState } from 'react';
+import type { DateRange } from 'react-day-picker';
+import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
 
 const chartConfig = {
   count: {
-    label: "Completed",
-    color: "var(--primary)",
+    label: 'Completed',
+    color: 'var(--primary)',
   },
 } satisfies ChartConfig;
 
@@ -109,8 +109,8 @@ const Capsule = ({ bucket, peak, width }: CapsuleProps) => {
   const isBelowHalf = !isEmpty && bucket.count / peak < 0.5;
 
   const reading = bucket.isFuture
-    ? "no data yet"
-    : `${bucket.count} ${bucket.count === 1 ? "task" : "tasks"} completed`;
+    ? 'no data yet'
+    : `${bucket.count} ${bucket.count === 1 ? 'task' : 'tasks'} completed`;
 
   return (
     // Width comes from the row, which divides itself between the bars it has.
@@ -129,26 +129,26 @@ const Capsule = ({ bucket, peak, width }: CapsuleProps) => {
               // number and that is no use to a screen reader or a keyboard.
               aria-label={`${bucket.fullLabel}: ${reading}`}
               className={cn(
-                "w-full rounded-full transition-[background-color,opacity] hover:opacity-90",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                'w-full rounded-full transition-[background-color,opacity] hover:opacity-90',
+                'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
                 // Three steps of one colour, all mixed from --primary in
                 // index.css, so the chart follows the chosen accent instead of
                 // carrying a palette of its own.
                 isEmpty
-                  ? "bg-hatch"
+                  ? 'bg-hatch'
                   : bucket.isCurrent
                     ? // Today advances rather than changes hue: mixed toward
                       // --foreground, which is dark on a light card and light on
                       // a dark one, so "more emphatic" survives both themes
                       // without a second hardcoded colour.
-                      "bg-bar-strong"
+                      'bg-bar-strong'
                     : isBelowHalf
                       ? // Under half the peak recedes toward --card. Height
                         // already says this; colour repeating it is what makes a
                         // quiet week legible at a glance rather than needing the
                         // bars to be compared one by one.
-                        "bg-bar-soft"
-                      : "bg-primary",
+                        'bg-bar-soft'
+                      : 'bg-primary'
               )}
               style={{ height: `${heightPercent}%` }}
             />
@@ -156,7 +156,7 @@ const Capsule = ({ bucket, peak, width }: CapsuleProps) => {
           <TooltipContent>
             <p className="font-medium">{bucket.fullLabel}</p>
             <p className="tabular-nums">
-              {bucket.isFuture ? "No data yet" : reading}
+              {bucket.isFuture ? 'No data yet' : reading}
             </p>
           </TooltipContent>
         </Tooltip>
@@ -164,10 +164,10 @@ const Capsule = ({ bucket, peak, width }: CapsuleProps) => {
       <span
         aria-hidden
         className={cn(
-          "text-xs",
+          'text-xs',
           bucket.isCurrent
-            ? "font-semibold text-foreground"
-            : "text-muted-foreground",
+            ? 'text-foreground font-semibold'
+            : 'text-muted-foreground'
         )}
       >
         {bucket.label}
@@ -177,7 +177,7 @@ const Capsule = ({ bucket, peak, width }: CapsuleProps) => {
 };
 
 const TaskAnalytics = () => {
-  const [granularity, setGranularity] = useState<Granularity>("week");
+  const [granularity, setGranularity] = useState<Granularity>('week');
   const [range, setRange] = useState<DateRange | undefined>();
 
   // One clock reading per mount. Recomputing it inline would rebuild the series
@@ -186,12 +186,12 @@ const TaskAnalytics = () => {
 
   const series = useMemo(
     () => buildSeries(granularity, { from: range?.from, to: range?.to }, now),
-    [granularity, range?.from, range?.to, now],
+    [granularity, range?.from, range?.to, now]
   );
 
   const peak = useMemo(
     () => Math.max(1, ...series.buckets.map((bucket) => bucket.count)),
-    [series],
+    [series]
   );
 
   // The row divides its own width between the bars, so the bucket count and the
@@ -199,7 +199,7 @@ const TaskAnalytics = () => {
   const [rowRef, { width: rowWidth }] = useElementSize();
   const layout = useMemo(
     () => capsuleLayout(rowWidth, series.buckets.length),
-    [rowWidth, series.buckets.length],
+    [rowWidth, series.buckets.length]
   );
 
   // Hours that have not happened carry no value, so they are plotted as null
@@ -211,7 +211,7 @@ const TaskAnalytics = () => {
         ...bucket,
         count: bucket.isFuture ? null : bucket.count,
       })),
-    [series],
+    [series]
   );
 
   return (
@@ -224,7 +224,7 @@ const TaskAnalytics = () => {
       actionClassName="flex flex-wrap items-center justify-end gap-3"
       action={
         <>
-          {granularity === "custom" && (
+          {granularity === 'custom' && (
             <DatePickerWithRange
               value={range}
               onChange={setRange}
@@ -243,7 +243,10 @@ const TaskAnalytics = () => {
               >
                 <CalendarIcon className="size-3.5" aria-hidden="true" />
                 {GRANULARITY_LABELS[granularity]}
-                <ArrowDown2 className="size-3.5 opacity-60" aria-hidden="true" />
+                <ArrowDown2
+                  className="size-3.5 opacity-60"
+                  aria-hidden="true"
+                />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-32">
@@ -264,18 +267,20 @@ const TaskAnalytics = () => {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <p className="text-xs text-muted-foreground tabular-nums">
-            <span className="font-semibold text-foreground">{series.total}</span>{" "}
+          <p className="text-muted-foreground text-xs tabular-nums">
+            <span className="text-foreground font-semibold">
+              {series.total}
+            </span>{' '}
             {series.caption}
           </p>
         </>
       }
     >
       {series.buckets.length === 0 ? (
-        <p className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
+        <p className="text-muted-foreground flex flex-1 items-center justify-center text-sm">
           No activity in this range.
         </p>
-      ) : series.shape === "line" ? (
+      ) : series.shape === 'line' ? (
         // Hours are a continuous trend, so they read as a line. It also uses
         // the card's width far better than 24 capsules would.
         <ChartContainer

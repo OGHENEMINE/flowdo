@@ -1,5 +1,5 @@
-@import "tailwindcss";
-@import "tw-animate-css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -71,16 +71,7 @@
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: oklch(0.985 0 0);
-  /* A step below --sidebar, which the board sits on, so a column reads as a
-     recessed container. Measured at ~1.13:1 against the board — the same
-     separation Trello and Linear use: enough to bound the column, not enough to
-     compete with the cards inside it. */
   --board-column: oklch(0.955 0 0);
-  /* The "nothing here" hatch, shared by the analytics bars and the progress
-     gauge so the two charts read as one system. Kept as four separate values
-     rather than a finished gradient because the two renderers differ: the bars
-     draw it with a CSS repeating-linear-gradient, while an SVG arc needs a
-     <pattern> and can only consume the numbers. Change it here, both follow. */
   --hatch-angle: 45deg;
   --hatch-line: 1.5px;
   --hatch-gap: 5px;
@@ -206,5 +197,60 @@
       caret-color: var(--foreground);
       transition: background-color 9999s ease-in-out 0s;
     }
+  }
+}
+
+/* FLOWDO route loader: pathLength="1" normalises every letter outline to a
+   length of 1, so one dashoffset keyframe draws them all at the same rate. */
+@keyframes flowdo-write {
+  0% {
+    stroke-dashoffset: 1;
+    fill-opacity: 0;
+  }
+  41% {
+    stroke-dashoffset: 0;
+    fill-opacity: 0;
+  }
+  61% {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+  }
+}
+.flowdo-letter {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  fill-opacity: 0;
+  animation: flowdo-write 2.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flowdo-letter {
+    animation: none;
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+  }
+}
+
+/* Route chunks are small (not-found is ~2 kB), so on a fast connection the
+   Suspense fallback mounts for ~40ms and reads as a flicker. Holding it at
+   opacity 0 for 300ms means it only becomes visible when a load is genuinely
+   slow — 416ms on 3G — and never flashes otherwise. */
+@keyframes flowdo-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.flowdo-loader {
+  animation: flowdo-appear 200ms ease-out 300ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flowdo-loader {
+    animation: flowdo-appear 1ms linear 300ms both;
   }
 }

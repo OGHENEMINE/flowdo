@@ -1,12 +1,12 @@
-import * as React from "react";
 import {
   Card,
   CardAction,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+} from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+import * as React from 'react';
 
 /**
  * One horizontal gutter for the header and the body, so the title, the action
@@ -17,9 +17,9 @@ import { cn } from "@/lib/utils";
  * the 16px it buys back is the difference between the capsule row fitting and
  * scrolling.
  */
-const CARD_GUTTER = "px-4";
+const CARD_GUTTER = 'px-4';
 
-type ReusableCardProps = Omit<React.ComponentProps<typeof Card>, "title"> & {
+type ReusableCardProps = Omit<React.ComponentProps<typeof Card>, 'title'> & {
   /** Header text, at the shared widget scale. Omit for a card with no header. */
   title?: React.ReactNode;
   /**
@@ -80,8 +80,8 @@ export function ReusableCard({
   return (
     <Card
       className={cn(
-        "h-full gap-3 border-slate-200/70 shadow-none dark:border-neutral-800",
-        className,
+        'h-full gap-3 border-slate-200/70 shadow-none dark:border-neutral-800',
+        className
       )}
       {...props}
     >
@@ -91,10 +91,10 @@ export function ReusableCard({
         // `grid-cols-[1fr_auto]` stretches a title cell nothing is filling.
         <CardHeader
           className={cn(
-            "flex justify-between",
-            Icon ? "items-start" : "items-center",
+            'flex justify-between',
+            Icon ? 'items-start' : 'items-center',
             CARD_GUTTER,
-            headerClassName,
+            headerClassName
           )}
         >
           {(title || Icon) && (
@@ -104,14 +104,14 @@ export function ReusableCard({
                   aria-hidden="true"
                   className="flex shrink-0 items-start justify-center"
                 >
-                  <Icon className="size-5 shrink-0 text-primary" />
+                  <Icon className="text-primary size-5 shrink-0" />
                 </span>
               )}
               {title && (
                 <CardTitle
                   className={cn(
-                    "text-sm font-semibold tracking-tight text-foreground",
-                    titleClassName,
+                    'text-foreground text-sm font-semibold tracking-tight',
+                    titleClassName
                   )}
                 >
                   {title}

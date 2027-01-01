@@ -1,0 +1,11 @@
+# Formats only the staged files and re-stages them, so the formatting lands in
+# the commit being made rather than one commit later. Must run from the repo
+# root, where lint-staged.config.mjs lives.
+pnpm exec lint-staged
+
+cd frontend
+pnpm lint
+# pnpm test   # TODO: frontend/package.json has no "test" script yet - re-enable once it exists
+
+cd ../backend
+pnpm typecheck
