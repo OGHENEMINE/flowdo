@@ -52,6 +52,7 @@ const SignUpForm = () => {
   const SignUpSubmit = async (data: SignUpSchemaType) => {
     console.log(data);
   };
+
   return (
     <ScrollArea>
       <div className="max-h-[calc(100dvh-5rem)] pr-2">
@@ -118,9 +119,6 @@ const SignUpForm = () => {
                         label="Password"
                         id="password"
                         type="password"
-                        // new-password on both fields: it stops managers
-                        // offering the saved password and is what prompts
-                        // Chrome's suggest-a-strong-password flow.
                         autoComplete="new-password"
                         error={errors.password}
                         placeholder="Enter password"

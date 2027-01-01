@@ -23,6 +23,10 @@ export const loginSchema = z.object({
   rememberMe: z.boolean().default(false),
 });
 
+export const verifyEmailSchema = z.object({
+  token: z.string({ error: "Token is required" }).min(1, "Token is required"),
+});
+
 export const updateProfileSchema = z.object({
   firstname: z
     .string({ error: "Firstname is required" })

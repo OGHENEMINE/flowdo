@@ -1,8 +1,10 @@
 import { prisma } from "@/config/db.js";
+import logger from "@/config/logger.js";
 import {
   AppError,
   BadRequestError,
   ConflictError,
+  ForbiddenError,
   NotFoundError,
   UnauthorizedError,
 } from "@/errors/app.error.js";
@@ -15,9 +17,11 @@ import {
   registerUserDTO,
   loginUserDTO,
   decodeRefreshToken,
+  decodeEmailVerificationToken,
   hashToken,
   userProfileDTO,
 } from "@/helpers/index.js";
+import { sendVerificationEmail } from "@/services/email.service.js";
 
 const MAX_ACTIVE_SESSIONS = 5;
 
@@ -61,6 +65,16 @@ export const registerService = async (
   if (!user) {
     throw new AppError("User registration failed. Try again");
   }
+
+  try {
+    await sendVerificationEmail(user);
+  } catch (error) {
+    logger.error(
+      { userId: user.id, error },
+      "Failed to send verification email",
+    );
+  }
+
   return registerUserDTO(user);
 };
 
@@ -82,6 +96,8 @@ export const loginService = async (
   if (!user) throw new BadRequestError("Invalid user credentials");
   const isPasswordValid = await compareHash(password, user.password);
   if (!isPasswordValid) throw new BadRequestError("Invalid user credentials");
+  if (!user.emailVerified)
+    throw new ForbiddenError("Email must be verified before logging in");
   const refreshToken = generateRefreshToken({ userId: user.id });
   const accessToken = generateAccessToken({ userId: user.id });
 
@@ -173,6 +189,35 @@ export const logoutService = async (refreshToken: string) => {
       OR: [{ id: storedToken.id }, { expiresAt: { lt: new Date() } }],
     },
   });
+};
+
+export const verifyEmailService = async (token: string) => {
+  let decoded;
+  try {
+    decoded = decodeEmailVerificationToken(token);
+  } catch {
+    throw new UnauthorizedError("Invalid or expired verification token");
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: decoded.userId },
+  });
+  if (!user) throw new NotFoundError("User not found");
+  if (user.emailVerified) return;
+
+  const storedToken = await prisma.emailVerificationToken.findUnique({
+    where: { userId: user.id },
+  });
+  if (!storedToken || storedToken.token !== hashToken(token))
+    throw new UnauthorizedError("Invalid or expired verification token");
+
+  await prisma.$transaction([
+    prisma.user.update({
+      where: { id: user.id },
+      data: { emailVerified: true },
+    }),
+    prisma.emailVerificationToken.delete({ where: { userId: user.id } }),
+  ]);
 };
 
 export const updateProfileService = async (

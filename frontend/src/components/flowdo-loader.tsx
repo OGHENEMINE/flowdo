@@ -1,8 +1,5 @@
 import { cn } from '@/lib/utils';
 
-// FLOWDO drawn as letter outlines rather than <text>, because the write-on
-// effect animates stroke-dashoffset, which only applies to a real path. Authored
-// on a 36-unit cap height so the SVG renders 1:1 at the 36px it is used at.
 const LETTERS = [
   { x: 0, d: 'M0 0 H20 V5 H5 V15.5 H17 V20.5 H5 V36 H0 Z' },
   { x: 26, d: 'M0 0 H5 V31 H19 V36 H0 Z' },

@@ -5,6 +5,7 @@ import {
   refreshService,
   registerService,
   updateProfileService,
+  verifyEmailService,
 } from "@/services/index.js";
 import { Response, Request } from "express";
 
@@ -15,6 +16,15 @@ export const registerController = async (req: Request, res: Response) => {
     status: "success",
     message: "User registered successfully",
     data: user,
+  });
+};
+
+export const verifyEmailController = async (req: Request, res: Response) => {
+  const { token } = req.body;
+  await verifyEmailService(token);
+  res.status(200).json({
+    status: "success",
+    message: "Email verified successfully",
   });
 };
 
